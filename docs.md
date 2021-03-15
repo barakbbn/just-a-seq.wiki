@@ -25,9 +25,12 @@ let cells: { col: number; row: number; userValue?: number; }[] = [
   {col: 0, row: 0, userValue: 0}, {col: 0, row: 1, userValue: 1},
   {col: 1, row: 0, userValue: 10}, {col: 1, row: 1, userValue: 11},
 ];
+
 const newPoints = [{x: 0, y: 0}, {x: 1, y: 1}, {x: 11, y: 11}];
+
 // Sync cells with new points, by keeping existing cells (with user changes) and adding newer
 const changed = !asSeq(cells).includesAll(newPoints, cell => cell.col + ',' + cell.row, p => p.x + ',' + p.y);
+
 if (changed) {
   cells = asSeq(newPoints)
     .groupJoin(cells, p => p.x + ',' + p.y, cell => cell.col + ',' + cell.row)
@@ -35,6 +38,7 @@ if (changed) {
     .flat()
     .toArray();
 }
+
 console.log(cells);
 // Output: [
 //   {col: 0, row: 0, userValue: 0}, 
@@ -59,11 +63,11 @@ const layers = [
 console.log(asSeq(layers)
   .filter(l => l.type !== 'hidden') // None hidden layers
   .flatMap(l => l.points) // Flat all layers' points into a sequence
-  .distinct(p => p => p.x + ',' + p.y) // Remove duplicate points
+  .distinct(p => p.x + ',' + p.y) // Remove duplicate points
   .sortBy(p => p.x) // Sort by x then by y
   .thenSortBy(p => p.y)
-  .prepend({x: -1, y: -1}) // Add special point at the beginning
-  .map(p => `{${p, x},${p.y}}`) // Map each point to string representation 
+  .prepend([{x: -1, y: -1, tag: '-'}]) // Add special point at the beginning
+  .map(p => `{${p.x},${p.y}}`) // Map each point to string representation
   .toString({start: '[', end: ']'}) // Convert the sequence into string wrapped in brackets
 );
 // Output: [{-1,-1},{0,0},{1,1},{2,2},{3,3}]
