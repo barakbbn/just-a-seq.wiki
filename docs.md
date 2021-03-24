@@ -311,7 +311,13 @@ Like diff() but also perform distinct() to remove duplicated items
     <dd>Function that returns a comparable value from each item, to match by it<br>
     Commonly used to select by which property to match the items 
     </dd>
-  </dl><hr>  
+  </dl>
+  <details>
+    <summary>Illustration</summary>
+
+  ![diff() animation](images/diff-distinct-small.gif) <a href="images/diff-distinct-large.gif"><samp>[+]</samp></a>
+  </details>
+<hr>  
 </details>
 
 <!-- distinct() -->
@@ -928,6 +934,11 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
     By default the resulting values is <code>{ outer: T; inner: I }</code>
     </dd>
   </dl>
+  <details>
+    <summary>Illustration</summary>
+
+![diff() animation](images/inner-join-small.gif) <a href="images/inner-join-large.gif"><samp>[+]</samp></a>
+  </details>
   <hr>
 </details>
 
@@ -1855,7 +1866,6 @@ interface GroupedSeq<K, T> extends Seq<T> {
   <summary><samp><b>key</b></samp> - A value that serves as the group's key</summary>
 
 <h3><code>readonly key: K</code></h3>
-  <hr>
 </details>
 <hr>
 
@@ -2016,7 +2026,6 @@ const group2: Map<string, Map<number, Map<number, Map<number, { id: number; }[]>
   .toMap();
 ```
   </details>
-  <hr>
 </details>
 
 <hr>
@@ -2037,7 +2046,6 @@ interface MultiGroupedSeq<Ks extends any[], T> extends Seq<MultiGroupedSeq | Gro
 
 <h3><code>readonly key: Ks[0]</code></h3>
 The type of the key is the top type in a tuple of key-types, which represents all the key's in the groups' hierarchy.
-  <hr>
 </details>
 <hr>
 
@@ -2099,7 +2107,6 @@ Represents a sorted sequence
     <dt>- reverse? <i>[Default: false]</i></dt>
     <dd>If <b>true</b>, sort in reverse order</dd>
   </dl>
-  <hr>
 </details>
 <hr>
 
