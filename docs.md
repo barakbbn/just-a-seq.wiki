@@ -1002,10 +1002,15 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
     By default the resulting values is <code>{ outer: T; inner: I }</code>
     </dd>
   </dl>
+  <details>
+    <summary>Illustration</summary>
+
+![diff() animation](images/intersect-small.gif) <a href="images/intersect-large.gif"><samp>[+]</samp></a>
+  </details>
   <hr>
 </details>
 
-<!-- intersperse(*) -->
+<!-- intersperse() -->
 <details>
   <summary><samp><b>intersperse()</b></samp> - Insert a value between every item</summary>
 
@@ -2163,5 +2168,5 @@ Represent a flattened sequence. This is the equivalent to Typescript Array.flat(
 |remove| | |`1`|`1`|`2`| | | |`4`|
 |removeAll| | |`1`|`1`|`2`|
 |takeOnly|`0`|`0`| | | |`3`| |`4`|
-|union|0| |`1`| |`2`|`3`| |`4`| |`5`| |`6`|
+|union|`0`| |`1`| |`2`|`3`| |`4`| |`5`| |`6`|
 
