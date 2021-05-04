@@ -19,34 +19,49 @@ ___
 #### Examples
 
 ```typescript
-import {asSeq} from 'just-a-seq';
+import {asSeq} from '@barkbbn/just-a-seq/optimized';
 
-let cells: { col: number; row: number; userValue?: number; }[] = [
-  {col: 0, row: 0, userValue: 0}, {col: 0, row: 1, userValue: 1},
-  {col: 1, row: 0, userValue: 10}, {col: 1, row: 1, userValue: 11},
-];
+const students = loadStudents();
+const passingStudents = asSeq(students)
+        .groupBy(s => s.firstName + ' ' + s.lastName)
+        .map(g => ({name: g.key, average: g.average(s => s.grade)}))
+        .filter(s => s.average >= 60); // Average of at least 60
 
-const newPoints = [{x: 0, y: 0}, {x: 1, y: 1}, {x: 11, y: 11}];
+const top3Students = passingStudents
+        .sortBy(s => s.average, true)
+        .thenSortBy(s => s.name)
+        .take(3);
 
-// Sync cells with new points, by keeping existing cells (with user changes) and adding newer
-const changed = !asSeq(cells).includesAll(newPoints, cell => cell.col + ',' + cell.row, p => p.x + ',' + p.y);
+console.log('Top 3 Students:', top3Students.toString());
 
-if (changed) {
-  cells = asSeq(newPoints)
-          .groupJoin(cells, p => p.x + ',' + p.y, cell => cell.col + ',' + cell.row)
-          .map(group => group.ifEmpty({col: group.key.x, row: group.key.y}))
-          .flat()
-          .toArray();
-}
-
-console.log(cells);
-// Output: [
-//   {col: 0, row: 0, userValue: 0}, 
-//   {col: 1, row: 1, userValue: 11},
-//   {col: 11, row: 11}
+// Output: Top 3 Students: [
+//   {name: "Alan Barry", average: 85},
+//   {name: "Elen White", average: 68},
+//   {name: "John Doe", average: 68}
 // ]
 ```
 
+<details>
+<summary><code>function *loadStudents() {</code></summary>
+
+```
+  yield {firstName: 'John', lastName: 'Doe', course: 'English', grade: 70};
+  yield {firstName: 'John', lastName: 'Doe', course: 'Computers', grade: 82};
+  yield {firstName: 'John', lastName: 'Doe', course: 'Art', grade: 52};
+  yield {firstName: 'Alan', lastName: 'Barry', course: 'English', grade: 100};
+  yield {firstName: 'Alan', lastName: 'Barry', course: 'Art', grade: 100};
+  yield {firstName: 'Alan', lastName: 'Barry', course: 'Science', grade: 55};
+  yield {firstName: 'Elen', lastName: 'White', course: 'English', grade: 64};
+  yield {firstName: 'Elen', lastName: 'White', course: 'Computers', grade: 100};
+  yield {firstName: 'Elen', lastName: 'White', course: 'Science', grade: 40};
+  yield {firstName: 'Larry', lastName: 'Fox', course: 'Art', grade: 40}; 130
+  yield {firstName: 'Larry', lastName: 'Fox', course: 'English', grade: 55};
+  yield {firstName: 'Larry', lastName: 'Fox', course: 'Science', grade: 35};
+}
+```
+
+</details>    
+<br>
 <!-- Example 2 -->
 <details>
 <summary><i>Example 2</i></summary>
@@ -68,7 +83,6 @@ console.log(asSeq(layers)
         .thenSortBy(p => p.y)
         .prepend([{x: -1, y: -1, tag: '-'}]) // Add special point at the beginning
         .map(p => `{${p.x},${p.y}}`) // Map each point to string representation
-        .toString({start: '[', end: ']'}) // Convert the sequence into string wrapped in brackets
 );
 // Output: [{-1,-1},{0,0},{1,1},{2,2},{3,3}]
 ```
@@ -186,9 +200,9 @@ Will return a new sequence instance, unless done on already cached sequence
 ```typescript
 const cached = asSeq(allStudentsGrades)
   .filter(x => x.grade > 50)
-  .sortBy(x => x.class)
+  .sortBy(x => x.course)
   .thensortBy(x => x.grade, true)
-  .map(x => ({name: x.firstName + ' ' + x.lastName, class: x.class, grade: x.grade}))
+  .map(x => ({name: x.firstName + ' ' + x.lastName, course: x.course, grade: x.grade}))
   .cache();
 
 console.log('Top 5 Students', cached
@@ -201,12 +215,12 @@ console.log('Top 5 Students', cached
   .toString()
 );
 
-console.log('Top 3 Classes', cached
-  .groupBy(x => x.class)
-  .map(group => ({class: group.key, grade: group.average(x => x.grade)}))
+console.log('Top 3 Courses', cached
+  .groupBy(x => x.course)
+  .map(group => ({course: group.key, grade: group.average(x => x.grade)}))
   .sortBy(x => x.grade, true)
   .take(3)
-  .map(x => x.class + ': ' + x.grade)
+  .map(x => x.course + ': ' + x.grade)
   .toString()
 )
 ```
@@ -392,7 +406,7 @@ Like diff() but also perform distinct() to remove duplicated items
     <summary>Example</summary>
 
 ```typescript
-import {asSeq, Seq} from 'just-a-seq';
+import {asSeq, Seq} from '@barakbbn/just-a-seq/optimized';
 
 interface Validator<T = unknown> {
   readonly type: string;
