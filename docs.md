@@ -2171,6 +2171,76 @@ Used by `Seq.zip()` as Rest parameters of Iterables. In which, each Iterable can
 #### `type FlatSeq<Arr, Depth extends number> = ...`
 Represent a flattened sequence. This is the equivalent to Typescript Array.flat(): `FlatArray`
 
+### Optimized Mode
+
+There is an optimization mode (disabled by default) that optimize some functionalities in certain conditions.  
+It assumes no side effects are performed (especially through map() ). for side effect should use tap().  
+To use the optimized mode either:
+
+```ts
+import {asSeq, Seq} from '@barakbbn/just-a-seq/optimized';
+```  
+
+Or enable global optimization flag as follow:
+
+```ts
+import {asSeq, Seq} from '@barakbbn/just-a-seq';
+
+Seq.enableOptimization = true;
+```
+
+If witnessing some mis-behaviours in optimized mode,  
+It is probably since relying on behaviours that optimization mode do shortcuts for.  
+In that case either switch to non-optimized mode, or consider adjusting the code.
+
+Examples
+
+```ts
+import {asSeq, Seq} from '@barakbbn/just-a-seq/optimized';
+
+let students = loadStudents();
+let gotTopGrade = false;
+
+// DON'T
+students = students.map(s => {
+  if (s.grade === 100) gotTopGrade = true; // Side Effect
+  return s;
+});
+
+// DO
+students = students.tap(s => gotTopGrade |= (s.grade === 100));
+
+processStudents(students);
+```
+
+```ts
+import {random, Seq} from '@barakbbn/just-a-seq/optimized';
+
+class PointsComponent {
+  points: Seq<{ x: number; y: number; }> ;
+  samePoints = 0;
+
+  constructor() {
+    const points = this.loadPoints();
+
+    this.points = asSeq(points).sort((a, b) => {
+      const comparable = (a.x - b.x) || (a.y - b.y);
+      if (comparable === 0) samePoints++; // Side Effect
+      return comparable;
+    });
+    // The comparer function is not guranteed to run in optimization mode, in case a re-sort is performed.
+    // In that case don't use optimized mode. i.e. import {asSeq, random} from '@barakbbn/just-a-seq';
+  }
+
+  onUserSelectedPoint(selectedPoint: { x: number; y: number; }) {
+    if (!this.points.includes(selectedPoint)) { // Optimization-mode might skip the sorting
+      this.points = this.points.push(selectedPoint);
+    }
+    console.log('Total Points:', this.points.count()); // Optimization-mode might skip the sorting
+  }
+}
+```
+
 ### Difference among actions that involve two sequences
 |**Left**|**0**|**0**|**1**|**1**|**2**|**3**| |**4**|**4**| | | |
 |---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -2183,4 +2253,5 @@ Represent a flattened sequence. This is the equivalent to Typescript Array.flat(
 |removeAll| | |`1`|`1`|`2`|
 |takeOnly|`0`|`0`| | | |`3`| |`4`|
 |union|`0`| |`1`| |`2`|`3`| |`4`| |`5`| |`6`|
+
 
