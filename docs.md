@@ -2004,7 +2004,7 @@ groupHierarchy.forEach((value, key) => console.log(`"${key}" => `, value));
 
 <!-- toMap() -->
 <details>
-  <summary><samp><b>toMap()</b></samp> - Return new Map object with groups hierarchy with sub Maps for sub groups and arrays of leaf items)</summary>
+  <summary><samp><b>toMap()</b></samp> - Returns a new Map object with groups hierarchy with sub Maps for sub groups and arrays of leaf items)</summary>
 
 <h3><code>toMap(): MapHierarchy&lt;[K], T&gt;</code></h3>
   <dl>
@@ -2045,6 +2045,95 @@ const group2: Map<string, Map<number, Map<number, Map<number, { id: number; }[]>
   .toMap();
 ```
   </details>
+  <hr>
+</details>
+
+<!-- toObject() -->
+<details>
+  <summary><samp><b>toObject()</b></samp> - Returns a new Object with properties corresponding to the groups keys and value of each group's items</summary>
+
+> This functionality only works on groups key type of either string or number.  
+> So the resulting object properties name will be either string or number
+
+<h3><code>toObject(): ObjectHierarchy&lt;[K], T&gt;</code></h3>
+  <dl>
+    <dt>RETURNS</dt>
+    <dd>
+    <code>ObjectHierarchy</code> type alias for the Object within Object within ... hierarchy, upto a value taken from the inner group last item<br>
+    i.e. {[key: K1]: {[key: K2]: {[key: K3]: T}}}
+    </dd>
+  </dl>
+
+  <details>
+    <summary><small>Example</small></summary>
+
+```typescript
+const data = asSeq([
+  {id: 1, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 2, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 3, x: 1, y: 1, series: 'hits', radius: 10},
+  {id: 4, x: 2, y: 2, series: 'hits', radius: 10},
+  {id: 5, x: 0, y: 0, series: 'misses', radius: 1},
+  {id: 6, x: 1, y: 1, series: 'misses', radius: 5},
+  {id: 7, x: 2, y: 2, series: 'misses', radius: 5},
+  {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
+]);
+
+const group1: {[series: string]: {[point: string]: number}} = data
+  .groupBy(p => p.series)
+  .thenGroupBy(p => `[${p.x},${p.y}]`)
+  .mapInGroup(p => p.id)
+  .toObject();
+
+const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{id: number;}}}}} = data
+  .groupBy(p => p.series)
+  .thenGroupBy(p => p.x)
+  .thenGroupBy(p => p.y)
+  .thenGroupBy(p => p.radius)
+  .mapInGroup(p => ({id: p.id}))
+  .toObject();
+```
+  </details>
+
+<h3><code>toObject(true): ObjectHierarchy&lt;[K], T&gt;</code></h3>
+  <dl>
+    <dt>- arrayed</dt>
+    <dd>Determines that the returned object's inner properties values are array of the inner group's items<br>
+    i.e. {[key: K1]: {[key: K2]: {[key: K3]: T[] }}}
+    </dd>
+  </dl>
+
+  <details>
+    <summary><small>Example</small></summary>
+
+```typescript
+const data = asSeq([
+  {id: 1, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 2, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 3, x: 1, y: 1, series: 'hits', radius: 10},
+  {id: 4, x: 2, y: 2, series: 'hits', radius: 10},
+  {id: 5, x: 0, y: 0, series: 'misses', radius: 1},
+  {id: 6, x: 1, y: 1, series: 'misses', radius: 5},
+  {id: 7, x: 2, y: 2, series: 'misses', radius: 5},
+  {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
+]);
+
+const group1: {[series: string]: {[point: string]: number[]}} = data
+  .groupBy(p => p.series)
+  .thenGroupBy(p => `[${p.x},${p.y}]`)
+  .mapInGroup(p => p.id)
+  .toObject(true);
+
+const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{id: number;}[] }}}} = data
+  .groupBy(p => p.series)
+  .thenGroupBy(p => p.x)
+  .thenGroupBy(p => p.y)
+  .thenGroupBy(p => p.radius)
+  .mapInGroup(p => ({id: p.id}))
+  .toObject(true);
+```
+  </details>
+
 </details>
 
 <hr>
