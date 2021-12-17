@@ -352,7 +352,7 @@ Like diff() but also perform distinct() to remove duplicated items
 <details>
   <summary><samp><b>endsWith()</b></samp> - Determines if the sequence includes another sequence at its end</summary>
 
-<h3><code>endsWith&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: Selector&lt;T, K&gt;): boolean</code></h3>
+<h3><code>endsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to check if exists at the end of the source sequence</dd>
@@ -361,7 +361,24 @@ Like diff() but also perform distinct() to remove duplicated items
     Function that returns a comparable value from each item, to match by it.<br>
     Commonly used to select by which property to match the items 
     </dd>
-  </dl><hr>  
+  </dl>
+
+<h3><code>endsWith&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): boolean</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to check if exists at the end of the source sequence by matching by a key</dd>
+    <dt>- firstKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the source/main sequence, to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+    <dt>- secondKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the second sequence (items parameter), to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+  </dl>
+<hr>  
 </details>
 
 <!-- entries() -->
@@ -834,14 +851,15 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 
 >  The check doesn't care about the order of the items to search for
 
-<h3><code>includesAll&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: Selector&lt;T, K&gt;): boolean</code></h3>
+<h3><code>includesAll&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to check exists in the sequence</dd>
     <dt>- keySelector?</dt>
     <dd>Function that returns a comparable value from each item, to match by it</dd>
   </dl>
-  <h3><code>includesAll&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector: Selector&lt;U, K&gt;): boolean</code></h3>
+
+<h3><code>includesAll&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): boolean</code></h3>
   <dl>
     <dt>- firstKeySelector</dt>
     <dd>Function that returns a comparable value from each item in the <b>first</b> sequence, to match by it from the second sequence</dd>
@@ -855,14 +873,15 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 <details>
   <summary><samp><b>includesAny()</b></samp> - Checks whether the sequence includes any items from another sequence</summary>
 
-<h3><code>includesAny&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: Selector&lt;T, K&gt;): boolean</code></h3>
+<h3><code>includesAny&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to check exists in the sequence</dd>
     <dt>- keySelector?</dt>
     <dd>Function that returns a comparable value from each item, to match by it</dd>
   </dl>
-  <h3><code>includesAny&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector: Selector&lt;U, K&gt;): boolean</code></h3>
+
+<h3><code>includesAny&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): boolean</code></h3>
   <dl>
     <dt>- firstKeySelector</dt>
     <dd>Function that returns a comparable value from each item in the <b>first</b> sequence, to match by it from the second sequence</dd>
@@ -878,17 +897,37 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 
 > It differs from includesAll() by checking items also in same order
 
-<h3><code>includesSubSequence&lt;K&gt;(subSequence: Iterable&lt;T&gt;, keySelector?: (item: T) => K): boolean</code></h3>
+<h3><code>includesSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- subSequence</dt>
     <dd>Items to check all of them exists in the sequence in same order</dd>
     <dt>- keySelector?</dt>
     <dd>Function that returns a comparable value from each item, to match by it</dd>
   </dl>
-  <h3><code>includesSubSequence&lt;K&gt;(subSequence: Iterable&lt;T&gt;, fromIndex: number, keySelector?: Selector&lt;T, K&gt;): boolean</code></h3>
+
+<h3><code>includesSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, fromIndex: number, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- fromIndex</dt>
-    <dd>And index to start searching from</dd>
+    <dd>An index to start searching from</dd>
+  </dl>
+
+<h3><code>includesSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, options?: {equals(a: T, b: U): unknown}): boolean</code></h3>
+  <dl>
+    <dt>- subSequence</dt>
+    <dd>Items to check all of them exists in the sequence in same order</dd>
+    <dt>- options?</dt>
+    <dd>An object with the following options:
+    <dl>
+      <dt>equals</dt>
+      <dd>Function that checks if and item from first sequence equals to an item from the second</dd>
+    </dl>
+    </dd>
+  </dl>
+
+<h3><code>includesSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, fromIndex: number, options?: {equals(a: T, b: U): unknown}): boolean</code></h3>
+  <dl>
+    <dt>- fromIndex</dt>
+    <dd>An index to start searching from</dd>
   </dl>
   <hr>
 </details>
@@ -915,17 +954,37 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 
 > Returns <b>-1</b> if not found
 
-<h3><code>indexOfSubSequence&lt;K&gt;(subSequence: Iterable&lt;T&gt;, keySelector?: Selector&lt;T, K&gt;): number</code></h3>
+<h3><code>indexOfSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- subSequence</dt>
     <dd>Items to check all of them exists in the sequence in same order</dd>
     <dt>- keySelector?</dt>
     <dd>Function that returns a comparable value from each item, to match by it</dd>
   </dl>
-  <h3><code>indexOfSubSequence&lt;K&gt;(subSequence: Iterable&lt;T&gt;, fromIndex: number, keySelector?: Selector&lt;T, K&gt;): number</code></h3>
+
+<h3><code>indexOfSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, fromIndex: number, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- fromIndex</dt>
     <dd>And index to start searching from</dd>
+  </dl>
+
+<h3><code>indexOfSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, options?: {equals(a: T, b: U): unknown}): boolean</code></h3>
+  <dl>
+    <dt>- subSequence</dt>
+    <dd>Items to check all of them exists in the sequence in same order</dd>
+    <dt>- options?</dt>
+    <dd>An object with the following options:
+    <dl>
+      <dt>equals</dt>
+      <dd>Function that checks if and item from first sequence equals to an item from the second</dd>
+    </dl>
+    </dd>
+  </dl>
+
+<h3><code>indexOfSubSequence&lt;U = T&gt;(subSequence: Iterable&lt;U&gt;, fromIndex: number, options?: {equals(a: T, b: U): unknown}): boolean</code></h3>
+  <dl>
+    <dt>- fromIndex</dt>
+    <dd>An index to start searching from</dd>
   </dl>
   <hr>
 </details>
@@ -1308,11 +1367,24 @@ const orderedByPosition = results.orderBy(
 <details>
   <summary><samp><b>remove()</b></samp> - Remove items that exist in another sequence</summary>
 
-<h3><code>remove&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>remove&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Other items to remove from source sequence</dd>
+    <dt>- keySelector?</dt>
+    <dd>Function that returns a comparable value from each item, to match by it</dd>
   </dl>
+
+<h3><code>remove&lt;U, KT&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Other items to remove from source sequence</dd>
+    <dt>- firstKeySelector</dt>
+    <dd>Function that returns a comparable value from each item in the <b>first</b> sequence, to match by it from the second sequence</dd>
+    <dt>- secondKeySelector</dt>
+    <dd>Function that returns a comparable value from each item in the <b>second</b> sequence, to match by it with items from the first sequence</dd>
+  </dl>
+
   <hr>
 </details>
 
@@ -1320,11 +1392,22 @@ const orderedByPosition = results.orderBy(
 <details>
   <summary><samp><b>removeAll()</b></samp> - Remove <b>all</b> occurrences of items that exist in another sequence</summary>
 
-<h3><code>removeAll&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>removeAll&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Other items to remove from source sequence</dd>
   </dl>
+
+<h3><code>removeAll&lt;U, KT&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Other items to remove from source sequence</dd>
+    <dt>- firstKeySelector</dt>
+    <dd>Function that returns a comparable value from each item in the <b>first</b> sequence, to match by it from the second sequence</dd>
+    <dt>- secondKeySelector</dt>
+    <dd>Function that returns a comparable value from each item in the <b>second</b> sequence, to match by it with items from the first sequence</dd>
+  </dl>
+
   <hr>
 </details>
 
@@ -1371,7 +1454,7 @@ const orderedByPosition = results.orderBy(
 <details>
   <summary><samp><b>sameItems()</b></samp> - Checks that the two sequences have the same items in any order</summary>
 
-<h3><code>sameItems&lt;K&gt;(second: Iterable&lt;T&gt;, keySelector?: (item: T) => K): boolean</code></h3>
+<h3><code>sameItems&lt;U = T&gt;(second: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- second</dt>
     <dd>The second sequence to check if has the same items</dd>
@@ -1382,7 +1465,7 @@ const orderedByPosition = results.orderBy(
     </dd>
   </dl>
 
-<h3><code>sameItems&lt;U, K&gt;(second: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector: Selector&lt;U, K&gt;): boolean</code></h3>
+<h3><code>sameItems&lt;U, K&gt;(second: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): boolean</code></h3>
   <dl>
     <dt>- firstKeySelector?</dt>
     <dd>Function that returns a comparable value from each item from the source sequence, to match by it.</dd>
@@ -1568,7 +1651,7 @@ years.sorted(true);
 <details>
   <summary><samp><b>startsWith()</b></samp> - Determines if the sequence include another sequence at the beginning</summary>
 
-<h3><code>startsWith&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): boolean</code></h3>
+<h3><code>startsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>The other sequence to check if exists at the start of the sequence</dd>
@@ -1578,7 +1661,23 @@ years.sorted(true);
     Commonly used to select by which property to match the items
     </dd>
   </dl>
-  <hr>
+
+<h3><code>startsWith&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): boolean</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to check if exists at the start of the source sequence by matching by a key</dd>
+    <dt>- firstKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the source/main sequence, to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+    <dt>- secondKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the second sequence (items parameter), to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+  </dl>
+<hr>
 </details>
 
 <!-- sum() -->
@@ -1622,7 +1721,7 @@ years.sorted(true);
 <details>
   <summary><samp><b>takeOnly()</b></samp> - Takes/Keep only items that existing in another sequence</summary>
 
-<h3><code>takeOnly&lt;K = T&gt;(items: Iterable&lt;T&gt;, keySelector: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeOnly&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector: (item: T | U) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>The second sequence to check if has the same items</dd>
@@ -1633,7 +1732,7 @@ years.sorted(true);
     </dd>
   </dl>
 
-<h3><code>takeOnly&lt;U, K = T&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector?: Selector&lt;U, K&gt;): Seq&lt;T&gt;</code></h3>
+<h3><code>takeOnly&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector?: Selector&lt;U, K&gt;): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- firstKeySelector?</dt>
     <dd>Function that returns a comparable value from each item from the source sequence, to match by it.</dd>
