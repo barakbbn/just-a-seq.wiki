@@ -1421,7 +1421,7 @@ const orderedByPosition = results.orderBy(
 
 <!-- removeNulls() -->
 <details>
-  <summary><samp><b>removeFalsy()</b></samp> - Remove null and undefined values</summary>
+  <summary><samp><b>removeNulls()</b></samp> - Remove null and undefined values</summary>
 
 <h3><code>removeNulls(): Seq&lt;T&gt;</code></h3>
   <hr>
