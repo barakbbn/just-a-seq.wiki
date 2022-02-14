@@ -23,14 +23,14 @@ import {asSeq} from '@barkbbn/just-a-seq/optimized';
 
 const students = loadStudents();
 const passingStudents = asSeq(students)
-        .groupBy(s => s.firstName + ' ' + s.lastName)
-        .map(g => ({name: g.key, average: g.average(s => s.grade)}))
-        .filter(s => s.average >= 60); // Average of at least 60
+  .groupBy(s => s.firstName + ' ' + s.lastName)
+  .map(g => ({name: g.key, average: g.average(s => s.grade)}))
+  .filter(s => s.average >= 60); // Average of at least 60
 
 const top3Students = passingStudents
-        .sortBy(s => s.average, true)
-        .thenSortBy(s => s.name)
-        .take(3);
+  .sortBy(s => s.average, true)
+  .thenSortBy(s => s.name)
+  .take(3);
 
 console.log('Top 3 Students:', top3Students.toString());
 
@@ -76,13 +76,13 @@ const layers = [
 ];
 
 console.log(asSeq(layers)
-        .filter(l => l.type !== 'hidden') // None hidden layers
-        .flatMap(l => l.points) // Flat all layers' points into a sequence
-        .distinct(p => p.x + ',' + p.y) // Remove duplicate points
-        .sortBy(p => p.x) // Sort by x then by y
-        .thenSortBy(p => p.y)
-        .prepend([{x: -1, y: -1, tag: '-'}]) // Add special point at the beginning
-        .map(p => `{${p.x},${p.y}}`) // Map each point to string representation
+  .filter(l => l.type !== 'hidden') // None hidden layers
+  .flatMap(l => l.points) // Flat all layers' points into a sequence
+  .distinct(p => p.x + ',' + p.y) // Remove duplicate points
+  .sortBy(p => p.x) // Sort by x then by y
+  .thenSortBy(p => p.y)
+  .prepend([{x: -1, y: -1, tag: '-'}]) // Add special point at the beginning
+  .map(p => `{${p.x},${p.y}}`) // Map each point to string representation
 );
 // Output: [{-1,-1},{0,0},{1,1},{2,2},{3,3}]
 ```
@@ -306,7 +306,7 @@ Returns items that only exists in one of the sequences, but not on both
   <details>
     <summary>Illustration</summary>
 
-  ![diff() animation](images/diff-small.gif) <a href="images/diff-large.gif"><samp>[+]</samp></a>
+![diff() animation](images/diff-small.gif) <a href="images/diff-large.gif"><samp>[+]</samp></a>
   </details>
 <hr>  
 </details>
@@ -329,7 +329,7 @@ Like diff() but also perform distinct() to remove duplicated items
   <details>
     <summary>Illustration</summary>
 
-  ![diff() animation](images/diff-distinct-small.gif) <a href="images/diff-distinct-large.gif"><samp>[+]</samp></a>
+![diff() animation](images/diff-distinct-small.gif) <a href="images/diff-distinct-large.gif"><samp>[+]</samp></a>
   </details>
 <hr>  
 </details>
@@ -427,6 +427,7 @@ import {asSeq, Seq} from '@barakbbn/just-a-seq/optimized';
 
 interface Validator<T = unknown> {
   readonly type: string;
+
   validate(value: T): [boolean, string];
 }
 
@@ -446,6 +447,7 @@ const ranges = asSeq(validators)
   .filter((validator): validator is RangeValidator => validator.type === 'Range')
   .map(validator => validator.range);
 ```
+
   </details>
   <hr>
 </details>
@@ -547,10 +549,16 @@ Returns <b>-1</b> if not found
 > Similar to spreading `const [first, ...rest] = sequence`<br>
 > But with the **rest** being a lazy sequence (Seq interface)
 
-<h3><code>firstAndRest(defaultIfEmpty?: T): [T, Seq&lt;T&gt;]</code></h3>
+<h3><code>firstAndRest(defaultIfEmpty?: T): [first:T, rest:Seq&lt;T&gt;] &amp; {first: T; rest:
+Seq&lt;T&gt;;}</code></h3>
   <dl>
     <dt>- defaultIfEmpty?</dt>
     <dd>Value to return as <b>first</b> if sequence if empty. default is <code>undefined</code></dd>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[first:T, rest:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> item at index 0 and sequence of rest of items at index 1</li>
+      <li><code>{first: T; rest: Seq&lt;T&gt;;}</code>  - An object with properties for  <b>first</b> and <b>rest</b></li>
+    </dd>
   </dl>
   <hr>
 </details>
@@ -573,7 +581,7 @@ Returns <b>-1</b> if not found
 
 > flatMap() is a shorthand for <code>const flatSeq = seq.map(x => x.items).flat();</code>
 
-<h3><code>flatMap&lt;U, R&gt;(selector: Selector&lt;T, Iterable&lt;U&gt;&gt;, mapResult?: (subItem: U, parent: T, index:number) => R): Seq&lt;R&gt;</code></h3>
+<h3><code>flatMap&lt;U, R&gt;(selector: Selector&lt;T, Iterable&lt;U&gt;&gt;, mapResult?: (subItem: U, parent: T, index: number) => R): Seq&lt;R&gt;</code></h3>
   <dl>
     <dt>- selector?</dt>
     <dd>Function that returns an iterable from each item, to flat it.</dd>
@@ -719,6 +727,7 @@ const grouped = outer.groupJoin(inner,
 //   {key: {x: 2, y: 2, z: 0}, items: []}
 // ]
 ```
+
   </details>
 <hr>  
 </details>
@@ -772,6 +781,7 @@ const grouped = outer.groupJoinRight(inner,
 //   {key: {col: -1, row: -1, value: -1}, items: []}
 // ]
 ```
+
   </details>
 <hr>  
 </details>
@@ -827,6 +837,7 @@ const itemsSeq1 = asSeq(allItems).ifDefault({id: 0, name: 'There are not Items'}
 const itemsSeq2 = asSeq(allItems).ifDefault({useSequence: loadHistoryItems()}); // Load in advance history items
 const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems()}); // Load history items only if needed
 ```
+
   </details>
   <hr>  
 </details>
@@ -849,7 +860,7 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 <details>
   <summary><samp><b>includesAll()</b></samp> - Checks whether the sequence includes all the items of another sequence</summary>
 
->  The check doesn't care about the order of the items to search for
+> The check doesn't care about the order of the items to search for
 
 <h3><code>includesAll&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
   <dl>
@@ -1059,26 +1070,21 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
 
 <!-- intersect() -->
 <details>
-  <summary><samp><b>intersect()</b></samp> - Return distinct items that only exists in both sequences</summary>
+  <summary><samp><b>intersect()</b></samp> - Return <b>distinct</b> items that only exists in both sequences</summary>
 
-<h3><code>intersect&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>intersect(items: Iterable&lt;T&gt;, keySelector?: (item: T) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
-    <dt>- inner</dt>
-    <dd>The other items to join with</dd>
-    <dt>- outerKeySelector</dt>
-    <dd>Returns a value that can be compared for equality from the <b>outer</b> item</dd>
-    <dt>- innerKeySelector</dt>
-    <dd>Returns a value that can be compared for equality from the <b>inner</b> item</dd>
-    <dt>- resultSelector?</dt>
-    <dd>
-    Function that map the pair of items from outer and inner sequences into a different value.<br>
-    By default the resulting values is <code>{ outer: T; inner: I }</code>
+    <dt>- items</dt>
+    <dd>The other items to intersect with</dd>
+    <dt>- keySelector</dt>
+    <dd>Returns a value that can be compared for equality from the source items and the <i>items</i> parameter.<br>
+    <i>If not specified, items will be compared to one another</i>
     </dd>
   </dl>
   <details>
     <summary>Illustration</summary>
 
-![diff() animation](images/intersect-small.gif) <a href="images/intersect-large.gif"><samp>[+]</samp></a>
+![intersect() animation](images/intersect-small.gif) <a href="images/intersect-large.gif"><samp>[+]</samp></a>
   </details>
   <hr>
 </details>
@@ -1185,6 +1191,80 @@ If sequence is empty, returns a fallback value
     <dt>- mapFn</dt>
     <dd>Mapping function called on each item and returns another desired value</dd>
   </dl>
+  <hr>
+</details>
+
+<!-- matchBy() -->
+<details>
+  <summary><samp><b>matchBy()</b></samp> - Split items by condition into sequences of matched items and unmatched items</summary>
+
+<h3><code>matchBy(condition: Condition&lt;T&gt;): [matched: CachedSeq&lt;T&gt;, unmatched: CachedSeq&lt;T&gt;] & {
+matched: CachedSeq&lt;T&gt;, unmatched: CachedSeq&lt;T&gt; }</code></h3>
+  <dl>
+    <dt>- condition</dt>
+    <dd>Function to test each item and returns a truthy value when item is considered as matched or falsy value when unmatched</dd>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[matched:CachedSeq&lt;T&gt;, unmatched:CachedSeq&lt;T&gt;]</code>  - A Tuple with the <b>matched</b> cached-sequence at index 0 and the <b>unmatched</b> cached-sequence at index 1</li>
+      <li><code>{matched: CachedSeq&lt;T&gt;; unmatched: CachedSeq&lt;T&gt;;}</code>  - An object with properties for <b>matched</b> and <b>unmatched</b></li>
+    </dd>
+  </dl>
+  <h3><code>matchBy&lt;S extends T, U = T&gt;(typeGuard: (item: T, index: number) => item is S, unmatchedSelector?: Selector&lt;T, U&gt;): [matched: CachedSeq&lt;S&gt;, unmatched: CachedSeq&lt;U&gt;] & { matched: CachedSeq&lt;S&gt;, unmatched: CachedSeq&lt;U&gt; }</code></h3>
+  Match and coerce to Typescript type using type-guard function
+    <dl>
+    <dt>- typeGuard</dt>
+    <dd>Typescript type-guard function to check the item is of desired type and cast the items in the returned sequence of <b>matched</b> to that type</dd>
+    <dt>- unmatchedSelector</dt>
+    <dd>mapping function to apply to the unmatched items<br>
+    <i>If not specified, the type of unmatched items will remain as the source</i></dd>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[matched:CachedSeq&lt;S&gt;, unmatched:CachedSeq&lt;U&gt;]</code>  - A Tuple with the <b>matched</b> cached-sequence at index 0 and the <b>unmatched</b> cached-sequence at index 1</li>
+      <li><code>{matched: CachedSeq&lt;S&gt;; unmatched: CachedSeq&lt;U&gt;;}</code>  - An object with properties for <b>matched</b> and <b>unmatched</b></li>
+    </dd>
+  </dl>
+  <details>
+    <summary>Example</summary>
+
+```typescript
+import {asSeq, Seq} from '@barakbbn/just-a-seq/optimized';
+
+interface Measurement {
+  x: number;
+  y: number;
+  value: number;
+  info: string;
+};
+
+interface MeasurementEx extends Measurement {
+  z: number;
+};
+
+const measurements: Measurement[] = [
+  {x: 1, y: 1, value: 60},
+  {x: 2, y: 2, value: 15, z: 2},
+  {x: 3, y: 3, value: 06},
+  {x: 4, y: 4, value: 99, z: 4}
+];
+
+const [aboveFifty, fiftyAndBelow] = asSeq(measurements).matchBy(x => x.value > 50);
+// -> [
+//      [ {x:1, y:1, value: 60}, {x:4, y:4, value: 99, z: 4} ],
+//      [ {x:2, y:2, value: 15, z: 2}, {x:3, y:3, value: 06} ]
+//    ]
+
+const {matched, unmatched} = asSeq(measurements).matchBy(
+  (msr): msr is MeasurementEx => 'z' in msr,
+  msr => ({...msr, z: msr.x * msr.y} as MeasurementEx)
+);
+// -> {
+//      matched:   [ {x: 2, y: 2, value: 15, z: 2}, {x: 4, y: 4, value: 99, z: 4} ],
+//      unmatched: [ {x: 1, y: 1, value: 60}, {x:3, y:3, value: 06} ]
+//    }
+
+```
+
+  </details>
   <hr>
 </details>
 
@@ -1607,6 +1687,7 @@ const orderedByPosition = results.orderBy(
 ```typescript
 const topFiveSalaries = employees.sortBy(e => e.salary, true).distinct().take(5);
 ```    
+
   </details>
 <hr>  
 </details>
@@ -1625,6 +1706,7 @@ const topFiveSalaries = employees.sortBy(e => e.salary, true).distinct().take(5)
 ```typescript
 years.sorted(true);
 ```    
+
   </details>
 <hr>  
 </details>
@@ -1633,17 +1715,25 @@ years.sorted(true);
 <details>
   <summary><samp><b>split()</b></samp> - Split into two sequences at index or by condition</summary>
 
-<h3><code>split(atIndex: number): [Seq&lt;T&gt;, Seq&lt;T&gt;]</code></h3>
+<h3><code>split(atIndex: number): [Seq&lt;T&gt;, Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
   <dl>
     <dt>- atIndex</dt>
     <dd>Index to split the sequence at</dd>
   </dl>
 
-<h3><code>split(condition: Condition&lt;T&gt;): [Seq&lt;T&gt;, Seq&lt;T&gt;]</code></h3>
+<h3><code>split(condition: Condition&lt;T&gt;): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
   <dl>
     <dt>- condition</dt>
     <dd>Function to test each item to determine if to split at that position in the sequence</dd>
   </dl>
+  <dl>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[first:Seq&lt;T&gt;, second:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> sequence at index 0 and the <b>second</b> sequence at index 1</li>
+      <li><code>{first: Seq&lt;T&gt;; second: Seq&lt;T&gt;;}</code>  - An object with properties for <b>first</b> and <b>second</b></li>
+    </dd>
+  </dl>
+
 <hr>
 </details>
 
@@ -1721,24 +1811,80 @@ years.sorted(true);
 <details>
   <summary><samp><b>takeOnly()</b></samp> - Takes/Keep only items that existing in another sequence</summary>
 
-<h3><code>takeOnly&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector: (item: T | U) => unknown): Seq&lt;T&gt;</code></h3>
+<h3><code>takeOnly(items: Iterable&lt;U&gt;, keySelector?: (item: T) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- items</dt>
-    <dd>The second sequence to check if has the same items</dd>
+    <dd>The second sequence to check to have the same items</dd>
     <dt>- keySelector?</dt>
     <dd>
     Function that returns a comparable value from each item, to match by it.<br>
+    Commonly used to select by which property to match the items<br>
+    <i>(If not specified, items will be compared to one another)</i>
+    </dd>
+  </dl>
+
+<h3><code>takeOnly&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector: (item: T | U) => unknown): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>The second sequence to check to have the same items</dd>
+    <dt>- keySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item from source and second sequences, to match by it.<br>
     Commonly used to select by which property to match the items
     </dd>
   </dl>
 
-<h3><code>takeOnly&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector?: Selector&lt;U, K&gt;): Seq&lt;T&gt;</code></h3>
+<h3><code>takeOnly&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: Selector&lt;T, K&gt;, secondKeySelector: Selector&lt;U, K&gt;): Seq&lt;T&gt;</code></h3>
   <dl>
-    <dt>- firstKeySelector?</dt>
+    <dt>- firstKeySelector</dt>
     <dd>Function that returns a comparable value from each item from the source sequence, to match by it.</dd>
-    <dt>- secondKeySelector?</dt>
+    <dt>- secondKeySelector</dt>
     <dd>Function that returns a comparable value from each item from the second sequence, to match by it.</dd>
   </dl>
+
+  <details>
+    <summary>Example</summary>
+
+```typescript
+const firstScores = [50, 70, 40, 50, 50, 90];
+const secondScores = [10, 50, 90, 70, 50, 90, 30];
+const firstThatAlsoInSecond = asSeq(firstScores).takeOnly(secondScores).toArray();
+// -> [50, 70, 50, 90]
+
+const oldGroceries = [
+  {code: 3, name: 'honey', price: 4.60},
+  {code: 2, name: 'salt', price: 0.80},
+  {code: 3, name: 'honey', price: 4.60},
+  {code: 1, name: 'suger', price: 0.60},
+  {code: 10, name: 'apple', price: 3.19}];
+
+const newProceries = [
+  {code: 1, name: 'suger', price: 0.62},
+  {code: 2, name: 'salt', price: 0.84},
+  {code: 1, name: 'suger', price: 0.62},
+  {code: 3, name: 'honey', price: 4.99},
+  {code: 3, name: 'honey', price: 4.99},
+  {code: 3, name: 'honey', price: 4.99},
+  {code: 16, name: 'melon', price: 4.50}];
+
+const tryToBuyTheSameThisTime = asSeq(newProceries).takeOnly(oldGroceries, item => item.code);
+// -> [ {code: 1, name: 'suger', price: 0.62},
+//      {code: 2, name: 'salt', price: 0.84},
+//      {code: 3, name: 'honey', price: 4.99},
+//      {code: 3, name: 'honey', price: 4.99} ]
+
+const oldGroceriesByName = ['honey', 'salt', 'honey', 'suger', 'apple'];
+
+const tryToBuyTheSameThisTimeAgain = asSeq(newProceries).takeOnly(
+  oldGroceriesByName,
+  newItem => newItem.name,
+  oldItem => oldItem);
+
+
+```
+
+  </details>
+
   <hr>
 </details>
 
@@ -1838,7 +1984,7 @@ years.sorted(true);
 <details>
   <summary><samp><b>transform()</b></samp> - Manipulate the sequence using a custom action</summary>
 
-> Convenient if need to keep fluent methods calls
+> Convenient when need to keep fluent methods calls
 
 <h3><code>transform&lt;U = T&gt;(transformer: (seq: Seq&lt;T&gt;) => Seq&lt;U&gt;): Seq&lt;U&gt;</code></h3>
   <dl>
@@ -1850,8 +1996,9 @@ years.sorted(true);
 
 ```typescript
   // Concat some items from the start of the sequence to its end 
-  seq.transform(seq => seq.concat(seq.take(10)))
+seq.transform(seq => seq.concat(seq.take(10)))
 ```
+
   </details>
 
   <hr>
@@ -1861,7 +2008,21 @@ years.sorted(true);
 <details>
   <summary><samp><b>union()</b></samp> - Returns distinct items from both sequences</summary>
 
-<h3><code>union&lt;K&gt;(second: Iterable&lt;T&gt;, keySelector?: (value: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>union(second: Iterable&lt;T&gt;, keySelector?: (value: T) => unknown): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- second</dt>
+    <dd>The other items to add</dd>
+    <dt>- keySelector</dt>
+    <dd>Returns a value that can be compared for equality from each item in both sequences</dd>
+  </dl>
+  <hr>
+</details>
+
+<!-- unionRight() -->
+<details>
+  <summary><samp><b>unionRight()</b></samp> - Returns distinct items from both sequences by starting with the second sequence and preferring its items as distinct over the source sequence</summary>
+
+<h3><code>union(second: Iterable&lt;T&gt;, keySelector?: (value: T) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- second</dt>
     <dd>The other items to add</dd>
@@ -1904,9 +2065,9 @@ years.sorted(true);
     <summary>Example</summary>
 
 ```typescript
-const results1 = [{x:0, y:0}, {x: 0, y: 1}, {x: 0, y: 2}, {x: 0, y: 3}, {x: 0, y: 4}];
-const results2 = [{x:1, y:0}, {x: 1, y: 1}, {x: 1, y: 2}, {x: 1, y: 3}];
-const results3 = [{x:2, y:0}, {x: 2, y: 1}, {x: 2, y: 2}];
+const results1 = [{x: 0, y: 0}, {x: 0, y: 1}, {x: 0, y: 2}, {x: 0, y: 3}, {x: 0, y: 4}];
+const results2 = [{x: 1, y: 0}, {x: 1, y: 1}, {x: 1, y: 2}, {x: 1, y: 3}];
+const results3 = [{x: 2, y: 0}, {x: 2, y: 1}, {x: 2, y: 2}];
 console.log(results1.zip(results2, results3).toArray());
 // Output:
 // [
@@ -1915,6 +2076,7 @@ console.log(results1.zip(results2, results3).toArray());
 //   [{x:0, y:2}, {x:1, y:2}, {x:2, y:2}]
 // ]
 ```
+
   </details>
   <hr>
 </details>
@@ -1942,10 +2104,10 @@ console.log(results1.zip(results2, results3).toArray());
     <summary>Example</summary>
 
 ```typescript
-const results1 = [{x:0, y:0}, {x: 0, y: 1}, {x: 0, y: 2}, {x: 0, y: 3}, {x: 0, y: 4}];
-const results2 = [{x:1, y:0}, {x: 1, y: 1}, {x: 1, y: 2}, {x: 1, y: 3}];
-const results3 = [{x:2, y:0}, {x: 2, y: 1}, {x: 2, y: 2}];
-console.log(results1.zipAll(results2, results3, {defaults: [undefined, {x:-1, y: -1}]}).toArray());
+const results1 = [{x: 0, y: 0}, {x: 0, y: 1}, {x: 0, y: 2}, {x: 0, y: 3}, {x: 0, y: 4}];
+const results2 = [{x: 1, y: 0}, {x: 1, y: 1}, {x: 1, y: 2}, {x: 1, y: 3}];
+const results3 = [{x: 2, y: 0}, {x: 2, y: 1}, {x: 2, y: 2}];
+console.log(results1.zipAll(results2, results3, {defaults: [undefined, {x: -1, y: -1}]}).toArray());
 // Output:
 // [
 //   [{x: 0, y: 0}, {x: 1, y: 0}, {x: 2, y: 0}],
@@ -1955,6 +2117,7 @@ console.log(results1.zipAll(results2, results3, {defaults: [undefined, {x:-1, y:
 //   [{x: 0, y: 4}, {x:-1, y: -1}, undefeind]
 // ]
 ```
+
   </details>
   <hr>
 </details>
@@ -1963,16 +2126,23 @@ console.log(results1.zipAll(results2, results3, {defaults: [undefined, {x:-1, y:
 <details>
   <summary><samp><b>zipWithIndex()</b></samp> - Pairs each item with its index [item, index] (opposite order of entries())</summary>
 
-<h3><code>zipWithIndex&lt;U = T&gt;(): Seq&lt;[T, number]&gt;</code></h3>
+<h3><code>zipWithIndex&lt;U = T&gt;(startIndex?: number): Seq&lt;[T, number]&gt;</code></h3>
+  <dl>
+    <dt>- startIndex</dt>
+    <dd>Base index value to add to all the indexes (default to zero)</dd>
+  </dl>
   <hr>
 </details>
 
 ### Grouping functionality
+
 groupBy() operation returns a sequence of groups which provides additional functionalities over `seq` interface.
 
 ### `GroupedSeq` Interface
+
 Represents and item in a sequence returned by groupBy().<br/>
 i.e. `Seq<GroupedSeq<K, T>>`
+
 ```typescript
 interface GroupedSeq<K, T> extends Seq<T> {
   readonly key: K;
@@ -1987,8 +2157,8 @@ interface GroupedSeq<K, T> extends Seq<T> {
 </details>
 <hr>
 
-
 ### `SeqOfGroups` Interface
+
 Returned by groupBy() on regular sequence.   
 It's `Seq<GroupedSeq>` with the following functionalities
 
@@ -2029,7 +2199,7 @@ console.log('XYZ Stringify:', formatted.toMap());
 // }
 
 const distances = grouped.mapInGroup(xyz => (xyz.x ** 2 + xyz.y ** 2 + xyz.z ** 2) ** 0.5);
-console.log('XYZ Distances:',distances.toMap());
+console.log('XYZ Distances:', distances.toMap());
 // OUTPUT:
 // XYZ Distances: Map(3) {
 //   { x: 0, y: 0 } => [ 0, 1 ],
@@ -2037,6 +2207,7 @@ console.log('XYZ Distances:',distances.toMap());
 //   { x: 2, y: 2 } => [ 2.8284271247461903, 3 ]
 // }
 ```
+
   </details>
   <hr>
 </details>
@@ -2045,7 +2216,8 @@ console.log('XYZ Distances:',distances.toMap());
 <details>
   <summary><samp><b>thenGroupBy()</b></samp> - Performs additional sub grouping of the items</summary>
 
-<h3><code>thenGroupBy&lt;K2&gt;(keySelector?: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;): SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
+<h3><code>thenGroupBy&lt;K2&gt;(keySelector?: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;):
+SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
   <dl>
     <dt>- keySelector</dt>
     <dd>
@@ -2097,6 +2269,7 @@ groupHierarchy.forEach((value, key) => console.log(`"${key}" => `, value));
 //     { x: 2, y: 2 } => Map(2) { 5 => [ 7 ], 1 => [ 8 ] }
 // }
 ```
+
   </details>
   <hr>
 </details>
@@ -2129,9 +2302,9 @@ const data = asSeq([
   {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
 ]);
 
-const group1: Map<string, Map<{x: number, y: number}, number[]>> = data
+const group1: Map<string, Map<{x: number; y: number;}, number[]>> = data
   .groupBy(p => p.series)
-  .thenGroupBy(p => ({x: p.x, y: p.y }))
+  .thenGroupBy(p => ({x: p.x, y: p.y}))
   .mapInGroup(p => p.id)
   .toMap();
 
@@ -2143,6 +2316,7 @@ const group2: Map<string, Map<number, Map<number, Map<number, { id: number; }[]>
   .mapInGroup(p => ({id: p.id}))
   .toMap();
 ```
+
   </details>
   <hr>
 </details>
@@ -2178,13 +2352,13 @@ const data = asSeq([
   {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
 ]);
 
-const group1: {[series: string]: {[point: string]: number}} = data
+const group1: { [series: string]: { [point: string]: number } } = data
   .groupBy(p => p.series)
   .thenGroupBy(p => `[${p.x},${p.y}]`)
   .mapInGroup(p => p.id)
   .toObject();
 
-const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{id: number;}}}}} = data
+const group2: { [series: string]: { [x: number]: { [y: number]: { [radius: number]: { id: number; } } } } } = data
   .groupBy(p => p.series)
   .thenGroupBy(p => p.x)
   .thenGroupBy(p => p.y)
@@ -2192,6 +2366,7 @@ const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{i
   .mapInGroup(p => ({id: p.id}))
   .toObject();
 ```
+
   </details>
 
 <h3><code>toObject(true): ObjectHierarchy&lt;[K], T&gt;</code></h3>
@@ -2217,13 +2392,13 @@ const data = asSeq([
   {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
 ]);
 
-const group1: {[series: string]: {[point: string]: number[]}} = data
+const group1: { [series: string]: { [point: string]: number[] } } = data
   .groupBy(p => p.series)
   .thenGroupBy(p => `[${p.x},${p.y}]`)
   .mapInGroup(p => p.id)
   .toObject(true);
 
-const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{id: number;}[] }}}} = data
+const group2: { [series: string]: { [x: number]: { [y: number]: { [radius: number]: { id: number; }[] } } } } = data
   .groupBy(p => p.series)
   .thenGroupBy(p => p.x)
   .thenGroupBy(p => p.y)
@@ -2231,6 +2406,7 @@ const group2: {[series: string]: {[x: number]: {[y: number]:{[radius: number]:{i
   .mapInGroup(p => ({id: p.id}))
   .toObject(true);
 ```
+
   </details>
 
 </details>
@@ -2257,6 +2433,7 @@ The type of the key is the top type in a tuple of key-types, which represents al
 <hr>
 
 ### `SeqOfMultiGroups` Interface
+
 Same functionalities as `SeqOfGroups` but represent a hierarchy of groups.
 
 The Keys type of the entire hierarchy of groups is visible through a tuple of all the keys types, and having he top key-type in the tuple represent the top group
@@ -2280,24 +2457,27 @@ const group: SeqOfMultiGroups<[string, number, number, number, { id: number; }],
   .thenGroupBy(p => p.x)
   .thenGroupBy(p => p.y)
   .thenGroupBy(p => p.radius)
-  .thenGroupBy(p => ({id: p.id }))
+  .thenGroupBy(p => ({id: p.id}))
   .mapInGroup(p => p.radius);
 ;
 ```
+
 </details>
 
->  The Tuple of [...Keys Types] is an alternative to representing the type as hierarchy of GroupedSeq one inside another<br>
->  Meaning, this:<br>
->  `SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>`<br>
->  is preferred over this:<br>
->  `Seq<GroupedSeq<string, GroupedSeq<number, GroupedSeq<number, GroupedSeq<number, GroupedSeq<{id: number;}, number>>>>>>`
+> The Tuple of [...Keys Types] is an alternative to representing the type as hierarchy of GroupedSeq one inside another<br>
+> Meaning, this:<br>
+> `SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>`<br>
+> is preferred over this:<br>
+> `Seq<GroupedSeq<string, GroupedSeq<number, GroupedSeq<number, GroupedSeq<number, GroupedSeq<{id: number;}, number>>>>>>`
 
 <hr>
 
 ### Sorting functionality
+
 sortBy() operation returns a sorted sequence that provides additional functionalities over `seq` interface.
 
 ### `SortedSeq` Interface
+
 Represents a sorted sequence
 
 <!-- thenSortBy -->
@@ -2317,7 +2497,6 @@ Represents a sorted sequence
 </details>
 <hr>
 
-
 ### Factories
 
 | Function    | Description |
@@ -2336,27 +2515,36 @@ Represents a sorted sequence
 Function that accepts an item, and its index, and return a truthy or falsy value
 
 #### `type Selector<T, U> = (x: T, index: number) => U`
+
 Function that convert a value to another (or return itself)   
 Commonly used to *select* a property from an item
 
 #### `type Comparer<T> = (a: T, b: T) => number`
-Function that compares two values by returning zero if they are equal, or positive number if first value is greater than the second, otherwise negative number
+
+Function that compares two values by returning zero if they are equal, or positive number if first value is greater than
+the second, otherwise negative number
 
 #### `type ComparableType = string | number | boolean | undefined | null`
+
 Union of primitive types that can be compared or used as a key in Map object.
 
 #### `type ToComparableKey<T> = (x: T) => ComparableType`
+
 Function that convert a value to another comparable type, so it could be used in Map object.
 
 #### `type MapHierarchy<Ks extends any[], T> = ...`
-Used as a return type of `GroupedSeq.toMap()` in order to expand a tuple of types [...Ks] into hierarchy of Map<K, V> within Map<K, V> within Map... for each Type in the tuple.   
+
+Used as a return type of `GroupedSeq.toMap()` in order to expand a tuple of types [...Ks] into hierarchy of Map<K, V>
+within Map<K, V> within Map... for each Type in the tuple.   
 The last type in the tuple is represented as an array<T> of that type within the most inner Map<K, T[]>   
 i.e. `Map<K1, Map<K2, Map<K3, T[]>>>`
 
 #### `type Iterables<Ts extends any[]> = { [k in keyof Ts]: Iterable<Ts[k]>`
+
 Used by `Seq.zip()` as Rest parameters of Iterables. In which, each Iterable can have different generic type
 
 #### `type FlatSeq<Arr, Depth extends number> = ...`
+
 Represent a flattened sequence. This is the equivalent to Typescript Array.flat(): `FlatArray`
 
 ### Optimized Mode
@@ -2405,7 +2593,7 @@ processStudents(students);
 import {random, Seq} from '@barakbbn/just-a-seq/optimized';
 
 class PointsComponent {
-  points: Seq<{ x: number; y: number; }> ;
+  points: Seq<{ x: number; y: number; }>;
   samePoints = 0;
 
   constructor() {
@@ -2430,6 +2618,7 @@ class PointsComponent {
 ```
 
 ### Difference among actions that involve two sequences
+
 |**Left**|**0**|**0**|**1**|**1**|**2**|**3**| |**4**|**4**| | | |
 |---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 |**Right**|**0**|**0**| | | |**3**|**3**|**4**| |**5**|**5**|**6**|
