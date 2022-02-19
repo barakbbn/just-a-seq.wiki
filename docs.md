@@ -640,8 +640,7 @@ logFilesSeq.forEach((logfile, index, breakLoop) => {
 <details>
   <summary><samp><b>groupBy()</b></samp> - Groups the items according to a key-selector function and returns a sequence of groups</summary>
 
-<h3><code>groupBy&lt;K&gt;(keySelector: Selector&lt;T, K&gt;, toComparableKey?: ToComparableKey&lt;K&gt;):
-SeqOfGroups&lt;K, T&gt;</code></h3>
+<h3><code>groupBy&lt;K&gt;(keySelector: Selector&lt;T, K&gt;, toComparableKey?: ToComparableKey&lt;K&gt;): SeqOfGroups&lt;K, T&gt;</code></h3>
   <dl>
     <dt>- keySelector</dt>
     <dd>
@@ -655,6 +654,13 @@ SeqOfGroups&lt;K, T&gt;</code></h3>
     </dd>
     <dt>RETURNS</dt>
     <dd><code>SeqOfGroups</code>interface which is <code>Seq&lt;GroupedSeq&lt;Key, TValue&gt;&gt;</code>with additional functionalities</dd>
+  </dl>
+
+<h3><code>groupBy&lt;K, U = T&gt;(keySelector: Selector&lt;T, K&gt;, toComparableKey:  undefined, valueSelector, valueSelector: (item: T, index: number, key: K) =&gt; U): SeqOfGroups&lt;K, T&gt;</code></h3>
+<h3><code>groupBy&lt;K, U = T&gt;(keySelector: Selector&lt;T, K&gt;, toComparableKey: ToComparableKey&lt;K&gt;, valueSelector, valueSelector: (item: T, index: number, key: K) =&gt; U): SeqOfGroups&lt;K, T&gt;</code></h3>
+  <dl>
+    <dt>- valueSelector</dt>
+    <dd>Function to map each item to another form, inside each group</dd>
   </dl>
 
   <details>
@@ -671,8 +677,16 @@ const xyz = asSeq([
 ]);
 const groupByXY = xyz.groupBy(
   xyz => ({x: xyz.x, y: xyz.y}), // key: {x, y}
-  ({x, y}) => x + ',' + y // comparable: 'number, number'
+  ({x, y}) => x + ',' + y // comparable: string from 'x,y'
 );
+
+const volumeGroupByX = xyz.groupBy(
+        xyz => xyz.x, // key: x
+        undefined, // Key is already a comparable value
+        xyz => xyz.x ** 2 + xyz.y **2 + xyz.z ** 2 // Volume
+);
+
+
 ```
 
   </details>
@@ -2159,14 +2173,17 @@ interface GroupedSeq<K, T> extends Seq<T> {
 
 ### `SeqOfGroups` Interface
 
-Returned by groupBy() on regular sequence.   
-It's `Seq<GroupedSeq>` with the following functionalities
+Returned by groupBy() on regular sequence.
+```typescript
+interface SeqOfGroups<K, T> extends Seq<GroupedSeq<K, T>> {}
+```
+It's a `Seq<GroupedSeq>` with the following functionalities
 
 <!-- mapInGroup() -->
 <details>
-  <summary><samp><b>mapInGroup()</b></samp> - Maps each leaf item in already groups sequence</summary>
+  <summary><samp><b>mapInGroup()</b></samp> - Maps each leaf item in already grouped sequence</summary>
 
-<h3><code>mapInGroup&lt;U&gt;(mapFn: Selector&lt;T, U&gt;): SeqOfGroups&lt;K, U&gt;</code></h3>
+<h3><code>mapInGroup&lt;U&gt;(mapFn: (item: T, index: number, key: K) =&gt;): SeqOfGroups&lt;K, U&gt;</code></h3>
   <dl>
     <dt>- mapFn</dt>
     <dd>Mapping function called on each leaf item and returns another desired value</dd>
@@ -2193,18 +2210,18 @@ const formatted = grouped.mapInGroup(({x, y, z}) => `[${x}, ${y}, ${z}]`);
 console.log('XYZ Stringify:', formatted.toMap());
 // OUTPUT:
 // XYZ Stringify: Map(3) {
-//   { x: 0, y: 0 } => [ '[0, 0, 0]', '[0, 0, 1]' ],
-//   { x: 1, y: 1 } => [ '[1, 1, 0]', '[1, 1, 1]' ],
-//   { x: 2, y: 2 } => [ '[2, 2, 0]', '[2, 2, 1]' ]
+//   { x: 0, y: 0 } -> [ '[0, 0, 0]', '[0, 0, 1]' ],
+//   { x: 1, y: 1 } -> [ '[1, 1, 0]', '[1, 1, 1]' ],
+//   { x: 2, y: 2 } -> [ '[2, 2, 0]', '[2, 2, 1]' ]
 // }
 
 const distances = grouped.mapInGroup(xyz => (xyz.x ** 2 + xyz.y ** 2 + xyz.z ** 2) ** 0.5);
 console.log('XYZ Distances:', distances.toMap());
 // OUTPUT:
 // XYZ Distances: Map(3) {
-//   { x: 0, y: 0 } => [ 0, 1 ],
-//   { x: 1, y: 1 } => [ 1.4142135623730951, 1.7320508075688772 ],
-//   { x: 2, y: 2 } => [ 2.8284271247461903, 3 ]
+//   { x: 0, y: 0 } -> [ 0, 1 ],
+//   { x: 1, y: 1 } -> [ 1.4142135623730951, 1.7320508075688772 ],
+//   { x: 2, y: 2 } -> [ 2.8284271247461903, 3 ]
 // }
 ```
 
@@ -2425,10 +2442,17 @@ interface MultiGroupedSeq<Ks extends any[], T> extends Seq<MultiGroupedSeq | Gro
 
 <!-- key -->
 <details>
-  <summary><samp><b>key</b></samp> - A value that serves as the group's key</summary>
+  <summary><samp><b>key</b></samp> - A value that serves as the key of the top group</summary>
 
 <h3><code>readonly key: Ks[0]</code></h3>
-The type of the key is the top type in a tuple of key-types, which represents all the key's in the groups' hierarchy.
+The type of the key is the first type in a tuple of key-types. The tuple represents all the keys types in the groups' hierarchy.<br>
+i.e. 
+```typescript 
+SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>
+```
+Represents hierarchy of group-by within group-by, where the first type in the tuple of types is the top/current key<br>
+<code>[<b><mark>string</mark></b>, <small>number, number, number, { id: number; }</small>]</code><br>
+The rest of the types in the tuple, represents each key type in the inner groups 
 </details>
 <hr>
 
@@ -2436,7 +2460,7 @@ The type of the key is the top type in a tuple of key-types, which represents al
 
 Same functionalities as `SeqOfGroups` but represent a hierarchy of groups.
 
-The Keys type of the entire hierarchy of groups is visible through a tuple of all the keys types, and having he top key-type in the tuple represent the top group
+The Keys type of the entire hierarchy of groups is visible through a tuple of all the keys types, and having the top key-type in the tuple represent the top group
 
 <details>
   <summary>Example</summary>
@@ -2457,7 +2481,7 @@ const group: SeqOfMultiGroups<[string, number, number, number, { id: number; }],
   .thenGroupBy(p => p.x)
   .thenGroupBy(p => p.y)
   .thenGroupBy(p => p.radius)
-  .thenGroupBy(p => ({id: p.id}))
+  .thenGroupBy(p => ({id: p.id}), key => key.id)
   .mapInGroup(p => p.radius);
 ;
 ```
@@ -2466,9 +2490,9 @@ const group: SeqOfMultiGroups<[string, number, number, number, { id: number; }],
 
 > The Tuple of [...Keys Types] is an alternative to representing the type as hierarchy of GroupedSeq one inside another<br>
 > Meaning, this:<br>
-> `SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>`<br>
+> <pre>SeqOfMultiGroups<[string, number, number, number, { id: number; }], number></pre>
 > is preferred over this:<br>
-> `Seq<GroupedSeq<string, GroupedSeq<number, GroupedSeq<number, GroupedSeq<number, GroupedSeq<{id: number;}, number>>>>>>`
+> <pre><code>Seq&lt;GroupedSeq&lt;string, GroupedSeq&lt;number, GroupedSeq&lt;number, GroupedSeq&lt;number, GroupedSeq<{id: number;}, number>>>>>></code></pre>
 
 <hr>
 
