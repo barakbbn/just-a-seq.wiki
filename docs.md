@@ -1729,7 +1729,7 @@ years.sorted(true);
 <details>
   <summary><samp><b>split()</b></samp> - Split into two sequences at index or by condition</summary>
 
-<h3><code>split(atIndex: number): [Seq&lt;T&gt;, Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
+<h3><code>split(atIndex: number): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
   <dl>
     <dt>- atIndex</dt>
     <dd>Index to split the sequence at</dd>
