@@ -97,7 +97,7 @@ console.log(asSeq(layers)
 <details>
   <summary><samp><b>all()</b></samp> - <small><i>(same as <b>every</b>)</i></small> Checks whether all items match a condition</summary>
 
-> Always returns true if sequence is empty
+> Note: Returns <code>true</code> if sequence is empty
 
 <h3><code>all(condition: Condition&lt;T&gt;): boolean</code></h3>
   <dl>
@@ -184,7 +184,7 @@ Used in cases the sequence need to be iterated more than once, and we want to av
 iteration will re-consume the entire sequence chain and might introduce unnecessary overhead or potentially different
 results for each iteration
 
-> Cache() is a shorthand for <code>const cachedSeq = asSeq(seq.toArray());</code><br>
+> Cache() is a shorthand for <code>const cachedSeq = asSeq(seq.toArray());</code>   
 > But by default won't immediately consume the sequence like toArray does
 
 <h3><code>cache(now?: boolean): Seq&lt;T&gt;</code></h3>
@@ -546,7 +546,7 @@ Returns <b>-1</b> if not found
 <details>
   <summary><samp><b>firstAndRest()</b></samp> - Splits the sequence into a paired tuple with the first item and a sequence with the rest of the items</summary>
 
-> Similar to spreading `const [first, ...rest] = sequence`<br>
+> Similar to spreading `const [first, ...rest] = sequence`   
 > But with the **rest** being a lazy sequence (Seq interface)
 
 <h3><code>firstAndRest(defaultIfEmpty?: T): [first:T, rest:Seq&lt;T&gt;] &amp; {first: T; rest:
@@ -2110,7 +2110,7 @@ console.log(results1.zip(results2, results3).toArray());
     <dd>Default to use for shorter sequences</dd>
     <dt>RETURNS</dt>
     <dd>
-    Sequence of tuples, where each tuple correspond to specific item's index from the source sequence and contains other items from from same index in the other sequences<br>
+    Sequence of tuples, where each tuple correspond to specific item's index from the source sequence and contains other items from the same index in the other sequences<br>
     <small><i>The produces sequence is as long as the longest sequence</i></small>
     </dd>
   </dl>
@@ -2154,7 +2154,7 @@ groupBy() operation returns a sequence of groups which provides additional funct
 
 ### `GroupedSeq` Interface
 
-Represents and item in a sequence returned by groupBy().<br/>
+Represents an item in a sequence returned by groupBy().   
 i.e. `Seq<GroupedSeq<K, T>>`
 
 ```typescript
@@ -2488,10 +2488,10 @@ const group: SeqOfMultiGroups<[string, number, number, number, { id: number; }],
 
 </details>
 
-> The Tuple of [...Keys Types] is an alternative to representing the type as hierarchy of GroupedSeq one inside another<br>
-> Meaning, this:<br>
-> <pre>SeqOfMultiGroups<[string, number, number, number, { id: number; }], number></pre>
-> is preferred over this:<br>
+> The Tuple of [...Keys Types] is an alternative to representing the type as hierarchy of GroupedSeq one inside another
+> Meaning, this:
+> <pre>SeqOfMultiGroups&lt;[string, number, number, number, { id: number; }], number&gt;</pre>
+> is preferred over this:
 > <pre><code>Seq&lt;GroupedSeq&lt;string, GroupedSeq&lt;number, GroupedSeq&lt;number, GroupedSeq&lt;number, GroupedSeq<{id: number;}, number>>>>>></code></pre>
 
 <hr>
