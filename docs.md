@@ -294,7 +294,8 @@ const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
 
 Returns items that only exists in one of the sequences, but not on both
 
-<h3><code>diff&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>diff(items: Iterable&lt;T&gt;, keySelector?: (item: T) => unknown): Seq&lt;T&gt;</code></h3>
+<h3><code>diff&lt;U&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): Seq&lt;T | U&gt;</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to perform a diff with</dd>
@@ -303,6 +304,23 @@ Returns items that only exists in one of the sequences, but not on both
     Commonly used to select by which property to match the items 
     </dd>
   </dl>
+
+<h3><code>diff&lt;U, K&gt;(items: Iterable&lt;U&gt;, firstKeySelector: (item: T) => K, secondKeySelector: (item: U) => K): Seq&lt;T | U&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to perform a diff with</dd>
+    <dt>- firstKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the source/main sequence, to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+    <dt>- secondKeySelector</dt>
+    <dd>
+    Function that returns a comparable value from each item on the second sequence (items parameter), to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+  </dl>
+
   <details>
     <summary>Illustration</summary>
 
@@ -317,7 +335,7 @@ Returns items that only exists in one of the sequences, but not on both
 
 Like diff() but also perform distinct() to remove duplicated items
 
-<h3><code>diffDistinct&lt;K&gt;(items: Iterable&lt;T&gt;, keySelector?: (item: T) => K): Seq&lt;T&gt;</code></h3>
+<h3><code>diffDistinct(items: Iterable&lt;T&gt;, keySelector?: (item: T) => unknown): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to perform a diff with</dd>
@@ -352,7 +370,9 @@ Like diff() but also perform distinct() to remove duplicated items
 <details>
   <summary><samp><b>endsWith()</b></samp> - Determines if the sequence includes another sequence at its end</summary>
 
-<h3><code>endsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
+<h3><code>endsWith(items: Iterable&lt;T&gt;, keySelector?: (item: T) => unknown): boolean</code></h3>
+
+<h3><code>endsWith&lt;U&gt;(items: Iterable&lt;U&gt;, keySelector: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>Items to check if exists at the end of the source sequence</dd>
@@ -378,6 +398,17 @@ Like diff() but also perform distinct() to remove duplicated items
     Commonly used to select by which property to match the items 
     </dd>
   </dl>
+
+<h3><code>endsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, {equals}: { equals: (t: T, u: U): unknown; }): boolean</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to check if exists at the end of the source sequence</dd>
+    <dt>- equals</dt>
+    <dd>
+    Function that checks for equality and returns whether the item from source sequence equals to the item from the second sequence (items parameter)
+    </dd>
+  </dl>
+
 <hr>  
 </details>
 
@@ -1103,6 +1134,24 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
   <hr>
 </details>
 
+<!-- intersectBy() -->
+<details>
+  <summary><samp><b>intersectBy()</b></samp> - Return <b>distinct</b> items from the source sequence that only have their key exists in collection of provided keys</summary>
+
+<h3><code>intersectBy&lt;K&gt;(keys: Iterable&lt;K&gt;, keySelector: Selector&lt;T, K&gt;): Seq&lt;T&gt;</code></h3>
+<h3><code>intersectBy&lt;K&gt;(keys: ReadonlySet&lt;K&gt;, keySelector: Selector&lt;T, K&gt;): Seq&lt;T&gt;</code></h3>
+<h3><code>intersectBy&lt;K&gt;(keys: ReadonlyMap&lt;K, unknown&gt;, keySelector: Selector&lt;T, K&gt;): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- keys</dt>
+    <dd>The keys to intersect with</dd>
+    <dt>- keySelector</dt>
+    <dd>Returns a key value from the source items that can be checked if exists in the <i>keys</i> parameter.<br>
+    </dd>
+  </dl>
+
+  <hr>
+</details>
+
 <!-- intersperse() -->
 <details>
   <summary><samp><b>intersperse()</b></samp> - Insert a value between every item</summary>
@@ -1513,6 +1562,24 @@ const orderedByPosition = results.orderBy(
   <hr>
 </details>
 
+<!-- removeKeys() -->
+<details>
+  <summary><samp><b>removeKeys()</b></samp> - Remove <b>all</b> occurrences of items that have their key exists in collection of provided keys</summary>
+
+<h3><code>removeKeys&lt;K&gt;(keys: Iterable&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>removeKeys&lt;K&gt;(keys: ReadonlySet&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>removeKeys&lt;K&gt;(keys: ReadonlyMap&lt;K, unknown&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- keys</dt>
+    <dd>The keys to remove from source sequence for items having the same key</dd>
+    <dt>- keySelector</dt>
+    <dd>Returns a key value from the source items that can be checked if exists in the <i>keys</i> parameter.<br>
+    </dd>
+  </dl>
+
+  <hr>
+</details>
+
 <!-- removeNulls() -->
 <details>
   <summary><samp><b>removeNulls()</b></samp> - Remove null and undefined values</summary>
@@ -1755,7 +1822,9 @@ years.sorted(true);
 <details>
   <summary><samp><b>startsWith()</b></samp> - Determines if the sequence include another sequence at the beginning</summary>
 
-<h3><code>startsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, keySelector?: (item: T | U) => unknown): boolean</code></h3>
+<h3><code>startsWith(items: Iterable&lt;T&gt;, keySelector?: (item: T) => unknown): boolean</code></h3>
+
+<h3><code>startsWith&lt;U&gt;(items: Iterable&lt;U&gt;, keySelector: (item: T | U) => unknown): boolean</code></h3>
   <dl>
     <dt>- items</dt>
     <dd>The other sequence to check if exists at the start of the sequence</dd>
@@ -1781,6 +1850,17 @@ years.sorted(true);
     Commonly used to select by which property to match the items 
     </dd>
   </dl>
+
+<h3><code>startsWith&lt;U = T&gt;(items: Iterable&lt;U&gt;, {equals}: { equals: (t: T, u: U): unknown; }): boolean</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to check if exists at the start of the source sequence by matching by a key</dd>
+    <dt>- equals</dt>
+    <dd>
+    Function that checks for equality and returns whether the item from source sequence equals to the item from the second sequence (items parameter)
+    </dd>
+  </dl>
+
 <hr>
 </details>
 
@@ -2523,14 +2603,14 @@ Represents a sorted sequence
 
 ### Factories
 
-| Function    | Description |
-| ----------- | ----------- |
-| asSeq | Creates a sequence by wrapping an Iterable object (Array, Generator function) |
-| empty | Creates an empty sequence based on anonymous Typescript Type |
-| range | Creates a sequence for a range of numbers |
-| indexes | Creates a sequence for range of numbers starting from zero |
-| repeat | Creates a sequence filled with repeated value |
-| random | Creates infinite sequence of random numbers |
+| Function | Description                                                                                                                                                                                                                               |
+|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| asSeq    | Creates a sequence by wrapping one or more Iterable objects (Array, Generator function)<br/><samp>asSeq&lt;T&gt;(...items: Iterable&lt;T&gt;[]): Seq&lt;T&gt;<br/>asSeq&lt;T&gt;(generator: () => Iterator&lt;T&gt;): Seq&lt;T&gt;</samp> |
+| empty    | Creates an empty sequence based on anonymous Typescript Type                                                                                                                                                                              |
+| range    | Creates a sequence for a range of numbers                                                                                                                                                                                                 |
+| indexes  | Creates a sequence for range of numbers starting from zero                                                                                                                                                                                |
+| repeat   | Creates a sequence filled with repeated value                                                                                                                                                                                             |
+| random   | Creates infinite sequence of random numbers                                                                                                                                                                                               |
 
 ### Utility Types
 
