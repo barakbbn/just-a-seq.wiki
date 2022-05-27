@@ -724,6 +724,40 @@ const volumeGroupByX = xyz.groupBy(
 <hr>  
 </details>
 
+<!-- groupBy$() -->
+<details>
+  <summary><samp><b>groupBy$()</b></samp> - Same as groupBy, but expect key to be an object and makes it comparable using JSON.stringify</summary>
+
+<h3><code>groupBy$&lt;K extends object&gt;(keySelector: Selector&lt;T, K&gt;): SeqOfGroups&lt;K, T&gt;</code></h3>
+  <dl>
+    <dt>- keySelector</dt>
+    <dd>
+    Function that returns an object that serves as the group's key.<br>
+    i.e. <code>seq.groupBy$(user => ({name: user.name, group: user,group}))</code> 
+    </dd>
+    <dt>RETURNS</dt>
+    <dd><code>SeqOfGroups</code>interface which is <code>Seq&lt;GroupedSeq&lt;Key, TValue&gt;&gt;</code>with additional functionalities</dd>
+  </dl>
+
+  <details>
+    <summary><small>Example</small></summary>
+
+```typescript
+const xyz = asSeq([
+  {x: 0, y: 0, z: 0},
+  {x: 0, y: 0, z: 1},
+  {x: 1, y: 1, z: 0},
+  {x: 1, y: 1, z: 1},
+  {x: 2, y: 2, z: 0},
+  {x: 2, y: 2, z: 1}
+]);
+const groupByXY = xyz.groupBy$(({x, y}) => ({x, y}));
+```
+
+  </details>
+<hr>  
+</details>
+
 <!-- groupJoin() -->
 <details>
   <summary><samp><b>groupJoin()</b></samp> - Groups items from another sequence under each item in this sequence by matching a key value based on them</summary>
@@ -2313,12 +2347,12 @@ console.log('XYZ Distances:', distances.toMap());
 <details>
   <summary><samp><b>thenGroupBy()</b></samp> - Performs additional sub grouping of the items</summary>
 
-<h3><code>thenGroupBy&lt;K2&gt;(keySelector?: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;):
+<h3><code>thenGroupBy&lt;K2&gt;(keySelector: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;):
 SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
   <dl>
     <dt>- keySelector</dt>
     <dd>
-    Function that returns a value served as the group's key.<br>
+    Function that returns a value served as the subgroup's key.<br>
     Commonly used to select by which property to match the items 
     </dd>
     <dt>- toComparableKey?</dt>
@@ -2349,6 +2383,60 @@ const groupHierarchy = data
   .thenGroupBy(
     p => ({x: p.x, y: p.y}), // key: {x, y}
     ({x, y}) => x + ',' + y) // comparable: "x,y"
+  .thenGroupBy(p => p.radius)
+  .mapInGroup(p => p.id)
+  .toMap();
+
+groupHierarchy.forEach((value, key) => console.log(`"${key}" => `, value));
+// OUTPUT:
+// "hits" =>  Map(3) {
+//     { x: 0, y: 0 } => Map(1) { 1 => [ 1, 2 ] },
+//     { x: 1, y: 1 } => Map(1) { 10 => [ 3 ] },
+//     { x: 2, y: 2 } => Map(1) { 10 => [ 4 ] }
+// }
+// "misses" =>  Map(3) {
+//     { x: 0, y: 0 } => Map(1) { 1 => [ 5 ] },
+//     { x: 1, y: 1 } => Map(1) { 5 => [ 6 ] },
+//     { x: 2, y: 2 } => Map(2) { 5 => [ 7 ], 1 => [ 8 ] }
+// }
+```
+
+  </details>
+  <hr>
+</details>
+
+<!-- thenGroupBy$() -->
+<details>
+  <summary><samp><b>thenGroupBy$()</b></samp> - Same as thenGroupBy, but expect key to be an object and makes it comparable using JSON.stringify</summary>
+
+<h3><code>thenGroupBy$&lt;K2 extends object&gt;(keySelector: Selector&lt;T, K2&gt;): SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
+  <dl>
+    <dt>- keySelector</dt>
+    <dd>
+    Function that returns an object that serves as the subgroup's key.<br>
+    i.e. <code>groupedSeq.thenGroupBy$(user => ({name: user.name, group: user,group}))</code> 
+    </dd>
+    <dt>RETURNS</dt>
+    <dd><code>SeqOfMultiGroups</code>interface which is <code>Seq&lt;MultiGroupedSeq&lt;Key, TValue&gt;&gt;</code>with additional functionalities</dd>
+  </dl>
+
+  <details>
+    <summary><small>Example</small></summary>
+
+```typescript
+const data = asSeq([
+  {id: 1, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 2, x: 0, y: 0, series: 'hits', radius: 1},
+  {id: 3, x: 1, y: 1, series: 'hits', radius: 10},
+  {id: 4, x: 2, y: 2, series: 'hits', radius: 10},
+  {id: 5, x: 0, y: 0, series: 'misses', radius: 1},
+  {id: 6, x: 1, y: 1, series: 'misses', radius: 5},
+  {id: 7, x: 2, y: 2, series: 'misses', radius: 5},
+  {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
+]);
+const groupHierarchy = data
+  .groupBy(p => p.series)
+  .thenGroupBy$(p => ({x: p.x, y: p.y}))
   .thenGroupBy(p => p.radius)
   .mapInGroup(p => p.id)
   .toMap();
