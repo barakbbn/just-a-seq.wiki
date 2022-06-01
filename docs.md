@@ -2071,6 +2071,52 @@ const tryToBuyTheSameThisTimeAgain = asSeq(newProceries).takeOnly(
   <hr>  
 </details>
 
+<!-- toMapOfOccurrences() -->
+<details>
+  <summary><samp><b>toMapOfOccurrences()</b></samp> - Counts how many times each item exists in the sequence by key-selector and returns a Map of the occurrences counts</summary>
+
+> It's a simplified version of .groupBy(keySelector).toMap(grp => grp.key, grp => grp.length())
+
+<h3><code>`toMapOfOccurrences`&lt;K = T&gt;(keySelector?: Selector&lt;T, K&gt;, toComparableKey?: ToComparableKey&lt;K&gt;): Map&lt;K, number&gt;</code></h3>
+  <dl>
+    <dt>- keySelector</dt>
+    <dd>
+    Function that returns a value from each item, to serve as the key in the Map.<br>
+    Commonly used to select by which property to match the items
+    </dd>
+    <dt>- toComparableKey?</dt>
+    <dd>
+    Returns a primitive value that can be compared for equality, for the key that produced by the <b>keySelector</b>.<br>
+    <small>(In case the key is not a comparable value (i.e. an object or array)</small>
+    </dd>
+  </dl>
+
+  <details>
+    <summary>Example</summary>
+
+```typescript
+const wordsSeq = asSeq(['I','think','therefore','I','am','or','am','I']);
+const wordCountMap = wordsSeq.toMapOfOccurrences();
+console.log(wordCountMap);
+// -> {'I' => 3, 'think' => 1, 'therefore' => 1, 'am' => 2,'or' => 1}
+
+const files = asSeq([
+  {name: 'movie1.mp4', time: '2020-01-01', size: 8000000},
+  {name: 'movie2.mp4', time: '2020-02-01', size: 5000000},
+  {name: 'MOVIE1.mp4', time: '2020-03-01', size: 8000000},
+  {name: 'Movie02.mp4', time: '2020-04-01', size: 5000000},
+  {name: 'movie_not1.mp4', time: '2020-05-01', size: 12000000,}
+]);
+
+const distinctFiles = files.toMapOfOccurrences(f => f.name, name => name.toLocaleLowerCase());
+console.log(distinctFiles);
+// -> {'movie1.mp4' => 2, 'movie2.mp4' => 2, 'movie_3.mp4' => 1}
+```
+
+  </details>
+  <hr>  
+</details>
+
 <!-- toSet() -->
 <details>
   <summary><samp><b>toSet()</b></samp> - Return a new Set with distinct items</summary>
@@ -2347,8 +2393,7 @@ console.log('XYZ Distances:', distances.toMap());
 <details>
   <summary><samp><b>thenGroupBy()</b></samp> - Performs additional sub grouping of the items</summary>
 
-<h3><code>thenGroupBy&lt;K2&gt;(keySelector: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;):
-SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
+<h3><code>thenGroupBy&lt;K2&gt;(keySelector: Selector&lt;T, K2&gt;, toComparableKey?: ToComparableKey&lt;K2&gt;): SeqOfMultiGroups&lt;[K, K2], T&gt;</code></h3>
   <dl>
     <dt>- keySelector</dt>
     <dd>
