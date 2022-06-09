@@ -252,6 +252,76 @@ const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
   <hr>
 </details>
 
+<!-- chunkBy() -->
+<details>
+  <summary><samp><b>chunkBy()</b></samp> - Split the sequence into chunks according to custom logic</summary>
+  <h3><code>chunkBy(processor: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; }) => { chunkStatus: 'Continue' | 'SplitWithItem' | 'SplitWithoutItem'; userData?: U; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- processor</dt>
+    <dd>Function that being called for each item and decides when how and when to split into chunks<br>
+        It's possible that the processor will be called for the same item twice, in case the processor decided to move it to the next chunk</dd>
+    <dt>-- itemInfo</dt>
+    <dd>Information on the item being processed</dd>
+    <dt>RETURNS</dt>
+    <dd>An object with the decision if to split and how the split to new chunk.<br>
+        And optional userData which can be used to carry info between previous call to the processor and the next.<br>
+        Such as when accumulating/aggregating/reducing a value
+</dd>
+
+  </dl>
+  <details>
+   <summary><small>Example</small></summary>
+
+```typescript
+const LOWER_MEM_LIMIT = 64 * 1024 * 1024; // 64MB
+const UPPER_MEM_LIMIT = LOWER_MEM_LIMIT + 4 * 1024 // 4KB additional memory is allowed
+const MAX_FILE_IN_CHUNK = 100;
+
+const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
+  .chunkBy(itemInfo => {
+    const totalSize = (itemInfo.userDate ?? 0) + itemInfo.item.sizeInBytes;
+    const reachedMaxFilesPerChunk = itemInfo.itemNumber === MAX_FILE_IN_CHUNK;
+    const shouldSplit = reachedMaxFilesPerChunk || totalSize >= LOWER_MEM_LIMIT;
+    const includeCurrentItemInChunk = itemInfo.itemNumber === 1 || reachedMaxFilesPerChunk || totalSize <= UPPER_MEM_LIMIT;
+    return {
+      chunkStatus: shouldSplit? includeCurrentItemInChunk? 'SplitWithItem': 'SplitWithoutItem': 'Continue',
+      userData: shouldSplit? 0: totalSize
+    };
+  });
+  ```
+
+  </details>
+  <hr>
+</details>
+
+<!-- chunkBySum() -->
+<details>
+  <summary><samp><b>chunkBySum()</b></samp> - Split the sequence into chunks, each with items of sum upto a limit</summary>
+  <h3><code>chunkBySum(limit: number, opts?: { maxItemsInChunk: number }): T extends number? Seq&lt;Seq&lt;T&gt;&gt;: never</code></h3>
+  <dl>
+    <dt>- count</dt>
+    <dd>Number of items in each chunk</dd>
+    <dt>- opts</dt>
+    <dd>options for limiting maximum number of items per chunk</dd>
+  </dl>
+  <h3><code>chunkBySum(limit: number, selector: (item: T, index: number, itemNumber: number) => number, opts?: { maxItemsInChunk: number }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- selector</dt>
+    <dd>Function that returns a number to sum by, preferably on the items' property</dd>
+  </dl>
+  <details>
+   <summary><small>Example</small></summary>
+
+```typescript
+const MAX_MEMORY = 64 * 1024 * 1024; // 64MB
+const chunkOfFilesToCopy = asSeq(loadFilenamesRecursively())
+  .chunkBySum(MAX_MEMORY, file => file.sizeInBytes, {maxItemsInChunk: 100});
+  ```
+
+  </details>
+  <hr>
+</details>
+
 <!-- concat() -->
 <details>
   <summary><samp><b>concat()</b></samp> - <small><i>(Like Array.concat)</i></small> Combine two or more sequences</summary>
