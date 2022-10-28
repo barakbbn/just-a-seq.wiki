@@ -244,7 +244,7 @@ console.log('Top 3 Courses', cached
 ```typescript
 const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
   .filter(file => file.extension === '.txt')
-  .sorted()
+  .sortBy(file => file.name)
   .chunk(100);
   ```
 
@@ -258,10 +258,22 @@ const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
   <h3><code>chunkBy(processor: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; }) => { chunkStatus: 'Continue' | 'SplitWithItem' | 'SplitWithoutItem'; userData?: U; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
     <dt>- processor</dt>
-    <dd>Function that being called for each item and decides when how and when to split into chunks<br>
+    <dd>Function that being called for each item and decides how and when to split into chunks<br>
         It's possible that the processor will be called for the same item twice, in case the processor decided to move it to the next chunk</dd>
     <dt>-- itemInfo</dt>
     <dd>Information on the item being processed</dd>
+    <dt>--- item</dt>
+    <dd>The next item from the source sequence</dd>
+    <dt>--- index</dt>
+    <dd>The next item's index in the source sequence</dd>
+    <dt>--- itemNumber</dt>
+    <dd>The item's number in current chunk (1 based).<br>
+    Assist in counting how many items the chunk will have and if it's a new chunk (itemNumber is 1).<br>
+    PS. The first item in a chunk will always be included in the chunk to avoid empty chunks</dd>
+    <dt>--- chunkNumber</dt>
+    <dd>The number of the current chunk (1 based)</dd>
+    <dt>--- userData</dt>
+    <dd>Optional contextual data carried from last call to the processor function</dd>
     <dt>RETURNS</dt>
     <dd>An object with the decision if to split and how the split to new chunk.<br>
         And optional userData which can be used to carry info between previous call to the processor and the next.<br>
@@ -1837,40 +1849,101 @@ const orderedByPosition = results.orderBy(
 </details>
 
 <!-- sort() -->
-<details>
+<details id="sort">
   <summary><samp><b>sort()</b></samp> - <small><i>(Like Array.sort)</i></small> Sort items by a comparer</summary>
 
-<h3><code>sort(comparer?: Comparer&lt;T&gt;): OrderedSeq&lt;T&gt;</code></h3>
+<h3><code>sort(): Seq&lt;T&gt;</code></h3>
+Avoid using without a **comparer** since it behaves like Array.sort() which converts the items to strings and compares them.  
+Checkout the simplifies versions for sorting <a href="#sorted">sorted()</a>, <a href="#sortBy">sortBy()</a>
+
+<h3><code>sort(comparer: Comparer&lt;T&gt;, opts?: { stable?: boolean; }): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- comparer</dt>
     <dd>
-    Function that receives two items from the sequence and compares them.<br>
-    <small><i>
-    If not provided, sequence is sorted by comparing each item.toString()<br>
-    If that is not the desired behavior, consider calling sorted() or sortBy()
-    </i></small>
+    Function that receives two items from the sequence and compares them.
     </dd>
-  </dl><hr>
+    <dt>- opts</dt>
+    <dd>
+    Options that affect the partial sorting
+    <dl>
+      <dt>- stable</dt>
+      Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
+      i.e. <code>seq.sort(comparer, {stable: true}).take(10)</code><br>
+        or <code>seq.sort(comparer, 10, {stable: true})</code><br>
+      </dd>
+    </dl>
+    </dd>
+  </dl>
+<h3><code>sort(comparer: Comparer&lt;T&gt;, top: number, opts?: { stable?: boolean; }): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- top</dt>
+    <dd>
+    How many items to take from the top of the sorted sequence<br>
+    - If value is negative, performs reverse sorting.<br>
+    - Uses optimized sorting <a href="wikipedia.org/wiki/Partial_sorting">(Partial Sorting)</a><br>
+    - Shortcut for <code>sortBy().take()</code>
+    </dd>
+  </dl>
+  <details>
+    <summary>Example</summary>
+
+```typescript
+const topFiveStudents = students.sort(
+  (a, b) => b.grade  - a.grade, // Reverse sorting  
+  5, // First 5  
+  {stabe: true}
+);
+```    
+
+  </details>
+<hr>
 </details>
 
 <!-- sortBy() -->
-<details>
+<details name="sortBy">
   <summary><samp><b>sortBy()</b></samp> - Sort items by value produced from each item in the sequence</summary>
-  <h3><code>sortBy&lt;K = T&gt;(valueSelector: (x: T) => K): OrderedSeq&lt;T&gt;</code></h3>
+  <h3><code>sortBy(valueSelector: (item: T) => unknown, opts?: { stable?: boolean; }): SortedSeq&lt;T&gt;</code></h3>
   <dl>
     <dt>- valueSelector</dt>
     <dd>
     Function that returns a comparable value from each item, to sort by it<br>
     Commonly used to select by which property to sort the items 
     </dd>
+    <dt>- opts</dt>
+    <dd>
+    Options that affect the partial sorting
+    <dl>
+      <dt>- stable</dt>
+      Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
+      i.e. <code>seq.sortBy(x => x.y, {stable: true}).take(10)</code><br>
+        or <code>seq.sortBy(x => x.y, 10, {stable: true})</code>
+      </dd>
+    </dl>
+    </dd>
+  </dl>
+
+<h3><code>sortBy(valueSelector: (item: T) => unknown, reverse: boolean, opts?: { stable?: boolean; }): SortedSeq&lt;T&gt;</code></h3>
+  <dl>
     <dt>- reverse? <i>[Default: false]</i></dt>
     <dd>If <b>true</b>, sort in reverse order</dd>
   </dl>
+
+<h3><code>sortBy(valueSelector: (item: T) => unknown, top: number, opts?: { stable?: boolean; }): SortedSeq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- top</dt>
+    <dd>
+    How many items to take from the top of the sorted sequence<br>
+    - If value is negative, performs reverse sorting.<br>
+    - Uses optimized sorting <a href="wikipedia.org/wiki/Partial_sorting">(Partial Sorting)</a><br>
+    - Shortcut for <code>sort().take()</code>
+    </dd>
+  </dl>
+
   <details>
     <summary>Example</summary>
 
 ```typescript
-const topFiveSalaries = employees.sortBy(e => e.salary, true).distinct().take(5);
+const topFiveSalaries = employees.sortBy(e => e.salary, -5 /* reverse */, {stable: true}).distinct();
 ```    
 
   </details>
@@ -1878,13 +1951,42 @@ const topFiveSalaries = employees.sortBy(e => e.salary, true).distinct().take(5)
 </details>
 
 <!-- sorted() -->
-<details>
-  <summary><samp><b>sorted()</b></samp> - Returns a sorted sequence according to plain comparison</summary>
-  <h3><code>sorted(reverse?: boolean): Seq&lt;T&gt;</code></h3>
+sorted(top: number, opts?: { stable?: boolean; }): T extends ComparableType ? Seq<T>: never;
+
+<details name="sorted">
+  <summary><samp><b>sorted()</b></samp> - Returns a sorted sequence according to plain comparison on sequence of primitive values</summary>
+  <h3><code>sorted(opts?: { stable?: boolean; }): T extends ComparableType ? Seq&lt;T&gt;: never</code></h3>
+  <dl>
+    <dt>- opts</dt>
+    <dd>
+    Options that affect the partial sorting
+    <dl>
+      <dt>- stable</dt>
+      Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
+      i.e. <code>seq.sortBy(x => x.y, {stable: true}).take(10)</code><br>
+        or <code>seq.sortBy(x => x.y, 10, {stable: true})</code>
+      </dd>
+    </dl>
+    </dd>
+  </dl>
+
+<h3><code>sorted(reverse: boolean, opts?: { stable?: boolean; }): T extends ComparableType ? Seq&lt;T&gt;: never</code></h3>
   <dl>
     <dt>- reverse? <i>[Default: false]</i></dt>
     <dd>If <b>true</b>, sort in reverse order</dd>
   </dl>
+
+<h3><code>sorted(top: number, opts?: { stable?: boolean; }): T extends ComparableType ? Seq&lt;T&gt;: never</code></h3>
+  <dl>
+    <dt>- top</dt>
+    <dd>
+    How many items to take from the top of the sorted sequence<br>
+    - If value is negative, performs reverse sorting.<br>
+    - Uses optimized sorting <a href="wikipedia.org/wiki/Partial_sorting">(Partial Sorting)</a><br>
+    - Shortcut for <code>sort().take()</code>
+    </dd>
+  </dl>
+
   <details>
     <summary>Example</summary>
 
