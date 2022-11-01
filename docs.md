@@ -232,10 +232,12 @@ console.log('Top 3 Courses', cached
 <!-- chunk() -->
 <details>
   <summary><samp><b>chunk()</b></samp> - Split the sequence into fixed sized chunks</summary>
-  <h3><code>chunk(count: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <h3><code>chunk(count: number, maxChunks?: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
     <dt>- count</dt>
     <dd>Number of items in each chunk</dd>
+    <dt>- maxChunks?</dt>
+    <dd>Optional number of maximum chunks</dd>
   </dl>
 
   <details>
@@ -255,31 +257,77 @@ const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
 <!-- chunkBy() -->
 <details>
   <summary><samp><b>chunkBy()</b></samp> - Split the sequence into chunks according to custom logic</summary>
-  <h3><code>chunkBy(processor: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; }) => { chunkStatus: 'Continue' | 'SplitWithItem' | 'SplitWithoutItem'; userData?: U; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <h3><code>chunkBy(processor: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; next(userData?: U): void; done(includeItemInChunk: boolean, isLastChunk: boolean, userData?: U): void; }) => void, shouldStartNewChunk?: (info: { chunkNumber: number; processedItemsCount: number; userData?: U; }) => boolean): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
     <dt>- processor</dt>
-    <dd>Function that being called for each item and decides how and when to split into chunks<br>
-        It's possible that the processor will be called for the same item twice, in case the processor decided to move it to the next chunk</dd>
-    <dt>-- itemInfo</dt>
-    <dd>Information on the item being processed</dd>
-    <dt>--- item</dt>
-    <dd>The next item from the source sequence</dd>
-    <dt>--- index</dt>
-    <dd>The next item's index in the source sequence</dd>
-    <dt>--- itemNumber</dt>
-    <dd>The item's number in current chunk (1 based).<br>
-    Assist in counting how many items the chunk will have and if it's a new chunk (itemNumber is 1).<br>
-    PS. The first item in a chunk will always be included in the chunk to avoid empty chunks</dd>
-    <dt>--- chunkNumber</dt>
-    <dd>The number of the current chunk (1 based)</dd>
-    <dt>--- userData</dt>
-    <dd>Optional contextual data carried from last call to the processor function</dd>
-    <dt>RETURNS</dt>
-    <dd>An object with the decision if to split and how the split to new chunk.<br>
-        And optional userData which can be used to carry info between previous call to the processor and the next.<br>
-        Such as when accumulating/aggregating/reducing a value
-</dd>
-
+    <dd>
+    Function that being called for each item and decides how and when to split into chunks<br>
+    It's possible that the processor will be called for the same item twice, in case the processor decided to move an item to the next chunk
+      <dl>
+      <dt>- itemInfo</dt>
+      <dd>
+      Information on the item being processed
+      <dl>
+      <dt>- item</dt>
+      <dd>The next item from the source sequence</dd>
+      <dt>- index</dt>
+      <dd>The next item's index in the source sequence</dd>
+      <dt>- itemNumber</dt>
+      <dd>The item's number in current chunk (1 based).<br>
+      Assist in counting how many items the chunk will have and if it's a new chunk (itemNumber is 1).<br>
+      PS. The first item in a chunk will always be included in the chunk to avoid empty chunks</dd>
+      <dt>- chunkNumber</dt>
+      <dd>The number of the current chunk (1 based)</dd>
+      <dt>- userData</dt>
+      <dd>Optional contextual data carried from last call to the processor function</dd>
+      <dt>- next()</dt>
+      <dd>
+      method to call in order to signal to continue with current chunk, optionally providing user-data to pass to the next call of processing next item.<br>   
+      * if next() is not called nor done() then it's considered as if next() was called. 
+      </dd>
+      <dt>- done()</dt>
+      <dd>
+      method to call in order to signal the current chunk is done/completed/ended.
+      <dl>
+        <dt>- includeItemInChunk</dt>
+        <dd>
+        Whether or not the current items included in current chunk. otherwise it's moved to the next chunk.<br>
+        PS. the first item in the chunk (itemInfo.ItemNumber===1) will be forced into current chunk, to avoid empty chunks.
+        </dd>
+        <dt>- isLastChunk</dt>
+        <dd>Determines if this is the last chunk and not more chunking will be done</dd>
+        <dt>- userData</dt>
+        <dd>Optional contextual data to pass to next call the processor function for next item or shouldStartNewChunk() function</dd>
+      </dl>
+      </dd>
+      </dl>
+      </dd>
+    </dl>
+    </dd>
+    <dt>- shouldStartNewChunk</dt>
+    <dd>
+    Optional. Function that being called before starting a new chunk.<br>
+    (can be used for not creating chunks at all. i.e. maxChunks=0)
+      <dl>
+        <dt>- info</dt>
+        <dd>
+        Information on the to assist in determining if to start a new chunk or not.
+          <dl>
+            <dt>- chunkNumber</dt>
+            <dd>The number of the current chunk to be created (1 based)</dd>
+            <dt>- processedItemsCount</dt>
+            <dd>The number of items processed so far in the source sequence</dd>
+            <dt>- userData</dt>
+            <dd>Optional contextual data carried from last call to the processor function</dd>
+          </dl>
+        </dd>
+        <dt>RETURN</dt>
+        <dd>
+        true - create/start new chunk<br>
+        false - no more chunks (stops the chunking process)
+        </dd>
+      </dl>
+    </dd>
   </dl>
   <details>
    <summary><small>Example</small></summary>
@@ -294,11 +342,9 @@ const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
     const totalSize = (itemInfo.userDate ?? 0) + itemInfo.item.sizeInBytes;
     const reachedMaxFilesPerChunk = itemInfo.itemNumber === MAX_FILE_IN_CHUNK;
     const shouldSplit = reachedMaxFilesPerChunk || totalSize >= LOWER_MEM_LIMIT;
-    const includeCurrentItemInChunk = itemInfo.itemNumber === 1 || reachedMaxFilesPerChunk || totalSize <= UPPER_MEM_LIMIT;
-    return {
-      chunkStatus: shouldSplit? includeCurrentItemInChunk? 'SplitWithItem': 'SplitWithoutItem': 'Continue',
-      userData: shouldSplit? 0: totalSize
-    };
+    const includeCurrentItemInChunk = reachedMaxFilesPerChunk || totalSize <= UPPER_MEM_LIMIT;
+    if(shouldSplit) itemInfo.done(includeCurrentItemInChunk, false, 0);  
+    else itemInfo.next(totalSize);
   });
   ```
 
@@ -309,12 +355,12 @@ const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
 <!-- chunkBySum() -->
 <details>
   <summary><samp><b>chunkBySum()</b></samp> - Split the sequence into chunks, each with items of sum upto a limit</summary>
-  <h3><code>chunkBySum(limit: number, opts?: { maxItemsInChunk: number }): T extends number? Seq&lt;Seq&lt;T&gt;&gt;: never</code></h3>
+  <h3><code>chunkBySum(limit: number, opts?: { maxItemsInChunk: number; maxChunks?: number; }): T extends number? Seq&lt;Seq&lt;T&gt;&gt;: never</code></h3>
   <dl>
     <dt>- count</dt>
     <dd>Number of items in each chunk</dd>
     <dt>- opts</dt>
-    <dd>options for limiting maximum number of items per chunk</dd>
+    <dd>options for limiting maximum number of items per chunk and maximum number of chunks</dd>
   </dl>
   <h3><code>chunkBySum(limit: number, selector: (item: T, index: number, itemNumber: number) => number, opts?: { maxItemsInChunk: number }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
@@ -1867,6 +1913,7 @@ Checkout the simplifies versions for sorting <a href="#sorted">sorted()</a>, <a 
     Options that affect the partial sorting
     <dl>
       <dt>- stable</dt>
+      <dd>
       Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
       i.e. <code>seq.sort(comparer, {stable: true}).take(10)</code><br>
         or <code>seq.sort(comparer, 10, {stable: true})</code><br>
@@ -1914,6 +1961,7 @@ const topFiveStudents = students.sort(
     Options that affect the partial sorting
     <dl>
       <dt>- stable</dt>
+      <dd>
       Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
       i.e. <code>seq.sortBy(x => x.y, {stable: true}).take(10)</code><br>
         or <code>seq.sortBy(x => x.y, 10, {stable: true})</code>
@@ -1951,8 +1999,6 @@ const topFiveSalaries = employees.sortBy(e => e.salary, -5 /* reverse */, {stabl
 </details>
 
 <!-- sorted() -->
-sorted(top: number, opts?: { stable?: boolean; }): T extends ComparableType ? Seq<T>: never;
-
 <details name="sorted">
   <summary><samp><b>sorted()</b></samp> - Returns a sorted sequence according to plain comparison on sequence of primitive values</summary>
   <h3><code>sorted(opts?: { stable?: boolean; }): T extends ComparableType ? Seq&lt;T&gt;: never</code></h3>
@@ -1962,6 +2008,7 @@ sorted(top: number, opts?: { stable?: boolean; }): T extends ComparableType ? Se
     Options that affect the partial sorting
     <dl>
       <dt>- stable</dt>
+      <dd>
       Ensure <a href="wikipedia.org/wiki/Sorting_algorithm#Stability">Stable Sorting</a> (By default Partial Sorting is not stable)<br>
       i.e. <code>seq.sortBy(x => x.y, {stable: true}).take(10)</code><br>
         or <code>seq.sortBy(x => x.y, 10, {stable: true})</code>
