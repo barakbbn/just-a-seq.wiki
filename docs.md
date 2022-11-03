@@ -232,9 +232,9 @@ console.log('Top 3 Courses', cached
 <!-- chunk() -->
 <details>
   <summary><samp><b>chunk()</b></samp> - Split the sequence into fixed sized chunks</summary>
-  <h3><code>chunk(count: number, maxChunks?: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <h3><code>chunk(size: number, maxChunks?: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
-    <dt>- count</dt>
+    <dt>- size</dt>
     <dd>Number of items in each chunk</dd>
     <dt>- maxChunks?</dt>
     <dd>Optional number of maximum chunks</dd>
@@ -352,17 +352,17 @@ const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
   <hr>
 </details>
 
-<!-- chunkBySum() -->
+<!-- chunkByLimit() -->
 <details>
-  <summary><samp><b>chunkBySum()</b></samp> - Split the sequence into chunks, each with items of sum upto a limit</summary>
-  <h3><code>chunkBySum(limit: number, opts?: { maxItemsInChunk: number; maxChunks?: number; }): T extends number? Seq&lt;Seq&lt;T&gt;&gt;: never</code></h3>
+  <summary><samp><b>chunkByLimit()</b></samp> - Split the sequence into chunks, each with items of sum upto a limit</summary>
+  <h3><code>chunkByLimit(limit: number, opts?: { maxItemsInChunk: number; maxChunks?: number; }): T extends number? Seq&lt;Seq&lt;T&gt;&gt;: never</code></h3>
   <dl>
     <dt>- count</dt>
     <dd>Number of items in each chunk</dd>
     <dt>- opts</dt>
     <dd>options for limiting maximum number of items per chunk and maximum number of chunks</dd>
   </dl>
-  <h3><code>chunkBySum(limit: number, selector: (item: T, index: number, itemNumber: number) => number, opts?: { maxItemsInChunk: number }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <h3><code>chunkByLimit(limit: number, selector: (item: T, index: number, itemNumber: number) => number, opts?: { maxItemsInChunk: number }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
     <dt>- selector</dt>
     <dd>Function that returns a number to sum by, preferably on the items' property</dd>
@@ -373,7 +373,7 @@ const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
 ```typescript
 const MAX_MEMORY = 64 * 1024 * 1024; // 64MB
 const chunkOfFilesToCopy = asSeq(loadFilenamesRecursively())
-  .chunkBySum(MAX_MEMORY, file => file.sizeInBytes, {maxItemsInChunk: 100});
+  .chunkByLimit(MAX_MEMORY, file => file.sizeInBytes, {maxItemsInChunk: 100});
   ```
 
   </details>
@@ -3075,16 +3075,16 @@ class PointsComponent {
 
 ### Difference among actions that involve two sequences
 
-|**Left**|**0**|**0**|**1**|**1**|**2**|**3**| |**4**|**4**| | | |
-|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-|**Right**|**0**|**0**| | | |**3**|**3**|**4**| |**5**|**5**|**6**|
-|diff| | |`1`|`1`|`2`| | | | |`5`|`5`|`6`|
-|diffDistinct| | |`1`| |`2`| | | | |`5`| |`6`|
-|innerJoin|`0.0`|`0.0`|`0.0`|`0.0`| |`3.3`|`3.3`|`4.4`|`4.4`| | | | |
-|intersect|`0`| | | | |`3`| |`4`|
-|remove| | |`1`|`1`|`2`| | | |`4`|
-|removeAll| | |`1`|`1`|`2`|
-|takeOnly|`0`|`0`| | | |`3`| |`4`|
-|union|`0`| |`1`| |`2`|`3`| |`4`| |`5`| |`6`|
+|     **Left** | **0** | **0** | **1** | **1** | **2** | **3** |       | **4** | **4** |       |       |       |
+|-------------:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|
+|    **Right** | **0** | **0** |       |       |       | **3** | **3** | **4** |       | **5** | **5** | **6** |
+|         diff |       |       |  `1`  |  `1`  |  `2`  |       |       |       |       |  `5`  |  `5`  |  `6`  |
+| diffDistinct |       |       |  `1`  |       |  `2`  |       |       |       |       |  `5`  |       |  `6`  |
+|    innerJoin | `0.0` | `0.0` | `0.0` | `0.0` |       | `3.3` | `3.3` | `4.4` | `4.4` |       |       |       | |
+|    intersect |  `0`  |       |       |       |       |  `3`  |       |  `4`  |
+|       remove |       |       |  `1`  |  `1`  |  `2`  |       |       |       |  `4`  |
+|    removeAll |       |       |  `1`  |  `1`  |  `2`  |
+|     takeOnly |  `0`  |  `0`  |       |       |       |  `3`  |       |  `4`  |
+|        union |  `0`  |       |  `1`  |       |  `2`  |  `3`  |       |  `4`  |       |  `5`  |       |  `6`  |
 
 
