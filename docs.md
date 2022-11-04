@@ -3000,7 +3000,8 @@ interface MultiGroupedSeq<Ks extends any[], T> extends Seq<MultiGroupedSeq | Gro
 
 <h3><code>readonly key: Ks[0]</code></h3>
 The type of the key is the first type in a tuple of key-types. The tuple represents all the keys types in the groups' hierarchy.<br>
-i.e. 
+i.e.
+
 ```typescript 
 SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>
 ```
