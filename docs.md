@@ -74,7 +74,7 @@ asSeq(files)
   .filter(file => file.ext === '.json')
   .chunkByLimit(64 * 1024 * 1024 /* 64MB */, file => file.size, {maxItemsInChunk: 100})
   .forEach((chunk, i) => {
-    saveToZip(`chunk-${i+1}.zip`, chunk.map(files => file.name));
+    saveToZip(`chunk-${i}.zip`, chunk.map(file => file.name));
   });
 ```
 
@@ -416,52 +416,50 @@ const chunkOfFilesToUpoad = asSeq(loadFilenamesRecursively())
 <!-- chunkBy() -->
 <details>
   <summary><samp><b>chunkBy()</b></samp> - Split the sequence into chunks according to custom logic</summary>
-  <h3><code>chunkBy(processor: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; next(userData?: U): void; done(includeItemInChunk: boolean, isLastChunk: boolean, userData?: U): void; }) =&gt; void, shouldStartNewChunk?: (info: { chunkNumber: number; processedItemsCount: number; userData?: U; }) =&gt; boolean): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <h3><code>chunkBy(splitLogic: (itemInfo: { item: T; index: number; itemNumber: number; chunkNumber: number; userData?: U; }) =&gt; {endOfChunk?: boolean; isLastChunk?: boolean; whatAboutTheItem?: 'KeepIt' | 'SkipIt' | 'MoveToNextChunk'; userData?: U;}, shouldStartNewChunk?: (info: { chunkNumber: number; processedItemsCount: number; userData?: U; }) =&gt; boolean): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
   <dl>
-    <dt>- processor</dt>
+    <dt>- splitLogic</dt>
     <dd>
     Function that being called for each item and decides how and when to split into chunks<br>
-    It's possible that the processor will be called for the same item twice, in case the processor decided to move an item to the next chunk
+    It's possible that the function will be called for the same item twice, in case the implementation decided to move an item to the next chunk
       <dl>
-      <dt>- itemInfo</dt>
-      <dd>
-      Information on the item being processed
-      <dl>
-      <dt>- item</dt>
-      <dd>The next item from the source sequence</dd>
-      <dt>- index</dt>
-      <dd>The next item's index in the source sequence</dd>
-      <dt>- itemNumber</dt>
-      <dd>The item's number in current chunk (1 based).<br>
-      Assist in counting how many items the chunk will have and if it's a new chunk (itemNumber is 1).<br>
-      PS. The first item in a chunk will always be included in the chunk to avoid empty chunks</dd>
-      <dt>- chunkNumber</dt>
-      <dd>The number of the current chunk (1 based)</dd>
-      <dt>- userData</dt>
-      <dd>Optional contextual data carried from last call to the processor function</dd>
-      <dt>- next()</dt>
-      <dd>
-      method to call in order to signal to continue with current chunk, optionally providing user-data to pass to the next call of processing next item.<br>   
-      * if next() is not called nor done() then it's considered as if next() was called. 
-      </dd>
-      <dt>- done()</dt>
-      <dd>
-      method to call in order to signal the current chunk is done/completed/ended.
-      <dl>
-        <dt>- includeItemInChunk</dt>
+        <dt>- info</dt>
         <dd>
-        Whether or not the current items included in current chunk. otherwise it's moved to the next chunk.<br>
-        PS. the first item in the chunk (itemInfo.ItemNumber===1) will be forced into current chunk, to avoid empty chunks.
+        Information on the item being processed
+          <dl>
+            <dt>- item</dt>
+            <dd>The next item from the source sequence</dd>
+            <dt>- index</dt>
+            <dd>The next item's index in the source sequence</dd>
+            <dt>- itemNumber</dt>
+            <dd>
+            The item's number in current chunk (1 based).<br>
+            Assist in counting how many items the chunk will have and if it's a new chunk (itemNumber is 1).<br>
+            PS. The first item in a chunk will always be included in the chunk to avoid empty chunks
+            </dd>
+            <dt>- chunkNumber</dt>
+            <dd>The number of the current chunk (1 based)</dd>
+            <dt>- userData</dt>
+            <dd>Optional contextual data carried from last call to the splitLogic function</dd>
+            <dt>RETURN</dt>
+            <dd>
+            Object with info on how to handle the current item and current chunk. 
+              <dl>
+                <dt>- endOfChunk (Optional, default to false)</dt>
+                <dd>Should end/complete/split current chunk or not</dd>
+                <dt>- isLastChunk (Optional, default to false)</dt>
+                <dd>Determines if this is the last chunk and no more chunking will be done (only effective if also endOfChunk is true)</dd> 
+                <dt>whatAboutTheItem (Optional, default to 'KeepIt')</dt>
+                <dd>
+                How to treat the current item. either keep-it in current chunk, skip-it (not included at all) or move it to the next chunk (only effective if endOfChunk is true).
+                </dd>
+                <dt>- userData</dt>
+                <dd>Optional contextual data to pass to next call the splitLogic function for next item or shouldStartNewChunk() function</dd>
+              </dl>
+            </dd>
+          </dl>
         </dd>
-        <dt>- isLastChunk</dt>
-        <dd>Determines if this is the last chunk and not more chunking will be done</dd>
-        <dt>- userData</dt>
-        <dd>Optional contextual data to pass to next call the processor function for next item or shouldStartNewChunk() function</dd>
       </dl>
-      </dd>
-      </dl>
-      </dd>
-    </dl>
     </dd>
     <dt>- shouldStartNewChunk</dt>
     <dd>
@@ -497,13 +495,16 @@ const UPPER_MEM_LIMIT = LOWER_MEM_LIMIT + 4 * 1024 // 4KB additional memory is a
 const MAX_FILE_IN_CHUNK = 100;
 
 const chunksOfFilesToCopy = asSeq(loadFilenamesRecursively())
-  .chunkBy(itemInfo => {
-    const totalSize = (itemInfo.userDate ?? 0) + itemInfo.item.sizeInBytes;
-    const reachedMaxFilesPerChunk = itemInfo.itemNumber === MAX_FILE_IN_CHUNK;
-    const shouldSplit = reachedMaxFilesPerChunk || totalSize >= LOWER_MEM_LIMIT;
+  .chunkBy(info => {
+    const totalSize = (info.userDate ?? 0) + info.item.sizeInBytes;
+    const reachedMaxFilesPerChunk = info.itemNumber === MAX_FILE_IN_CHUNK;
+    const endOfChunk = reachedMaxFilesPerChunk || totalSize >= LOWER_MEM_LIMIT;
     const includeCurrentItemInChunk = reachedMaxFilesPerChunk || totalSize <= UPPER_MEM_LIMIT;
-    if(shouldSplit) itemInfo.done(includeCurrentItemInChunk, false, 0);  
-    else itemInfo.next(totalSize);
+    return {
+      endOfChunk,
+      whatAboutTheItem: includeCurrentItemInChunk? 'KeetIt': 'MoveToNextChunk',
+      userDate: endOfChunk? 0: totalSize
+    };
   });
   ```
 
@@ -2169,20 +2170,44 @@ years.sorted(true);
 
 <!-- split() -->
 <details>
-  <summary><samp><b>split()</b></samp> - Split into two sequences at index or by condition</summary>
+  <summary><samp><b>split()</b></samp> - Split into two sequences by condition</summary>
 
-<h3><code>split(atIndex: number): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
-  <dl>
-    <dt>- atIndex</dt>
-    <dd>Index to split the sequence at</dd>
-  </dl>
 
-<h3><code>split(condition: Condition&lt;T&gt;): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
+<h3><code><h3><code>split(condition: Condition&lt;T&gt;, opts?: { keepSeparator?: 'LeftChunk' | 'SeparateChunk' | 'RightChunk'; maxChunks?: number; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3></code></h3>
   <dl>
     <dt>- condition</dt>
     <dd>Function to test each item to determine if to split at that position in the sequence</dd>
+    <dt>- opts</dt>
+    <dd>Optional options:
+      <dl>
+        <dt>- keepSeparator</dt>
+        <dd>Determine if to keep the item that hits the condition and where to place it.<br>
+          'LeftChunk' - Append the separator item to the left chunk.<br>
+          'SeparateChunk' - generate additional separated chunk with only the separator item.<br>
+          'RightChunk' - Prepend the separator item to the right (next) chunk.
+        </dd>
+        <dt>- maxChunks</dt>
+        <dd>Optionally limits the maximum number of chunks to split to</dd>
+      </dl>
+    </dd>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[first:Seq&lt;T&gt;, second:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> sequence at index 0 and the <b>second</b> sequence at index 1</li>
+      <li><code>{first: Seq&lt;T&gt;; second: Seq&lt;T&gt;;}</code>  - An object with properties for <b>first</b> and <b>second</b></li>
+    </dd>
   </dl>
+
+<hr>
+</details>
+
+<!-- splitAt() -->
+<details>
+  <summary><samp><b>splitAt()</b></samp> - Split into two sequences at index</summary>
+
+<h3><code>splitAt(index: number): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; {first: Seq&lt;T&gt;, second: Seq&lt;T&gt;}</code></h3>
   <dl>
+    <dt>- index</dt>
+    <dd>Index to split the sequence at.  taking all the items upto (not including) the item at the index</dd>
     <dt>RETURNS</dt>
     <dd>An object that is both a tuple and with properties:
       <li><code>[first:Seq&lt;T&gt;, second:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> sequence at index 0 and the <b>second</b> sequence at index 1</li>
