@@ -1485,7 +1485,7 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
     <dt>- insideOut? [default false]</dt>
     <dd>If true, separator value will be inserted as the first and last item<b>outer</b> item</dd>
   </dl>
-  <h3><code>intersperse&lt;U = T, TPrefix = T, TSuffix = T&gt(separator: U, opts?: { prefix?: TPrefix; suffix?: TSuffix }): Seq&lt;TPrefix | T | U | TSuffix&gt</code></h3>
+  <h3><code>intersperse&lt;U = T, TPrefix = T, TSuffix = T&gt;(separator: U, opts?: { prefix?: TPrefix; suffix?: TSuffix }): Seq&lt;TPrefix | T | U | TSuffix&gt</code></h3>
   Optionally add a prefix and/or suffix to the sequence 
   <dl>
     <dt>- opts?</dt>
@@ -1495,6 +1495,79 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
       Prefix value to insert as the first item in the sequence<br>
     - suffix?<br>
       Prefix value to insert as the last item in the sequence
+    </dd>
+  </dl>
+  <hr>
+</details>
+
+<!-- intersperseBy() -->
+<details>
+  <summary><samp><b>intersperseBy()</b></samp> - Insert a value between every item using a factory function</summary>
+
+  <h3><code>intersperseBy&lt;U&gt;(separatorFactory: (info: { prevItem: T; hasPervItem: boolean; prevItemIndex: number; nextItem: T; hasNextItem: boolean; isPrefixSeparator: boolean; isSuffixSeparator: boolean; }) => U, separatorAlignment?: 'Inner' | 'Outer' | 'Left' | 'Right'): Seq&lt;T | U&gt;</code></h3>
+  <dl>
+    <dt>- separatorFactory</dt>
+    <dd>A function that returns a separator value
+      <dl>
+        <dt>- info parameter</dt>
+        <dd>Contextual information on the source sequence and the items adjacent to the separator
+          <dl>
+            <dt>- prevItem</dt>
+            <dd>
+              The item from the source sequence that is to the left of the separator<br>
+              value is <code>undefined</code> when separator is inserted at the start of the sequence (separatorAlignment is either 'Outer' or 'Left')
+            </dd>
+            <dt>- hasPervItem</dt>
+            <dd>
+            Indicates if prevItem property has a value or not.<br>
+            It's only <code>false</code> when a separator is inserted at the start of the sequence (separatorAlignment is either 'Outer' or 'Left').<br>
+            otherwise it's <code>true</code>
+            </dd>
+            <dt>- prevItemIndex</dt>
+            <dd>
+              The index of the source item that is left to the separator<br>
+              value is <code>-1</code> when separator is inserted at the start of the sequence (separatorAlignment is either 'Outer' or 'Left')
+            </dd>          
+            <dt>- nextItem</dt>
+            <dd>
+              The item from the source sequence that is to the right of the separator<br>
+              value is <code>undefined</code> when separator is inserted at the end of the sequence (separatorAlignment is either 'Outer' or 'Right')
+            </dd>
+            <dt>- hasNextItem</dt>
+            <dd>
+            Indicates if nextItem property has a value or not.<br>
+            It's only <code>false</code> when a separator is inserted at the end of the sequence (separatorAlignment is either 'Outer' or 'Right').<br>
+            otherwise it's <code>true</code>
+            </dd>
+            <dt>- isPrefixSeparator</dt>
+            <dd>Indicates if the separator is that one at the start of the sequence or not</dd>
+            <dt>- isSuffixSeparator</dt>
+            <dd>Indicates if the separator is that one at the end of the sequence or not</dd>
+          </dl>
+        </dd>
+      </dl>
+    </dd>
+    <dt>- separatorAlignment? [default 'Inner']</dt>
+    <dd>Determined how to intersperse the separator with the source items
+      <dl>
+        <dt>- 'Inner'  (the default)</dt>
+        <dd>A separator value is inserted between the source items</dd>
+        <dt>- 'Outer'</dt>
+        <dd>A separator value is also inserted as the start of the sequence and at the end of the sequence<br>
+        i.e. asSeq([0,1,2]).intersperseBy(info => info.isPrefixSeparator? '<' : info.isSuffixSeparator? '>' : '-', 'Outer').toArray();<br>
+        Result sequence: [ '<',0,'-',1,'-',2,'>' ]
+        </dd>
+        <dt>- 'Left'</dt>
+        <dd>A separator value is also inserted as the start of the sequence<br>
+        i.e. asSeq([1,2,3]).intersperseBy( () => 0, 'Left').toArray();<br>
+        Result sequence: [ 0,1,0,2,0,3 ]
+        </dd>
+        <dt>- 'Right'</dt>
+        <dd>A separator value is also inserted as the end of the sequence<br>
+        i.e. asSeq([1,2,3]).intersperseBy( () => 0, 'Left').toArray();<br>
+        Result sequence: [ 1,0,2,0,3,0 ]
+        </dd>
+      </dl>
     </dd>
   </dl>
   <hr>
