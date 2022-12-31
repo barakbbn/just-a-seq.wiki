@@ -1435,6 +1435,18 @@ const itemsSeq3 = asSeq(allItems).ifDefault({useFactory: () => loadHistoryItems(
   <hr>
 </details>
 
+<!-- interleave() -->
+<details>
+  <summary><samp><b>interleave()</b></samp> - Interleave items from several sequences together into a single sequence</summary>
+
+<h3><code>interleave(...others: Iterable<T>[]): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- others</dt>
+    <dd>The other sequences to interleave items from</dd>
+  </dl>
+  <hr>
+</details>
+
 <!-- intersect() -->
 <details>
   <summary><samp><b>intersect()</b></samp> - Return <b>distinct</b> items that only exists in both sequences</summary>
