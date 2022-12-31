@@ -654,6 +654,28 @@ Like diff() but also perform distinct() to remove duplicated items
   </dl><hr>  
 </details>
 
+<!-- distinctUntilChanged() -->
+<details>
+  <summary><samp><b>distinctUntilChanged()</b></samp> - Remove consecutive duplicates</summary>
+
+  <h3><code>distinctUntilChanged(keySelector?: Selector&lt;T, unknown&gt;): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- keySelector?</dt>
+    <dd>
+    Function that returns a comparable value from each item, to match by it for finding duplicates<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+  </dl>
+  
+  <h3><code>distinctUntilChanged({equals}: { equals(prev: T, next: T): unknown; }): Seq&lt;T&gt;</code></h3>
+    <dl>
+      <dt>- {equals}</dt>
+      <dd>
+      A Function (specified as the objects' equals property) that checks if two items from the sequence equals or not, for finding duplicates</dd>
+    </dl>
+  <hr>  
+</details>
+
 <!-- endsWith() -->
 <details>
   <summary><samp><b>endsWith()</b></samp> - Determines if the sequence includes another sequence at its end</summary>
