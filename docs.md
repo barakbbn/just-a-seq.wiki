@@ -388,6 +388,39 @@ console.log('Top 3 Courses', cached
   <hr>  
 </details>
 
+<!-- cartesian() -->
+<details>
+  <summary><samp><b>cartesian()</b></samp> Produces permutations of items among all provided sequences</summary>
+
+  <h3><code>cartesian&lt;Ts extends any[]&gt;(...sources: Iterables&lt;Ts&gt;): Seq&lt;[T, ...Ts]&gt;</code></h3>
+> Useful for avoiding nesting for-loops. for example
+```typescript
+for(const alignment of ['left', 'center', 'right']) {
+  for(const orientation of ['horizontal', 'vertical']) {
+    for(const disabled of [false, true]) {
+      for(const visibility of ['hidden', 'visible'])
+        console.log({alignment, orientation, disabled, visibility});
+    }
+  }
+}
+
+// with cartesian()
+
+asSeq(['left', 'center', 'right']).cartesian(
+      ['horizontal', 'vertical'], 
+      [false, true],
+      ['hidden', 'visible']).forEach(([alignment, orientation, disabled, visibility]) => {
+    console.log({alignment, orientation, disabled, visibility});
+});
+```
+ 
+  <dl>
+    <dt>- sources</dt>
+    <dd>other sequences to produce the cartesian product with</dd>
+  </dl>
+  <hr>
+</details>
+
 <!-- chunk() -->
 <details>
   <summary><samp><b>chunk()</b></samp> - Split the sequence into fixed sized chunks</summary>
