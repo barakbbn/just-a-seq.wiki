@@ -88,8 +88,8 @@ asSeq(files)
 ```typescript
 const extensions = new Set(['.txt', '.docx', '.xlsx', '.csv']);
 const countOfEachFileType = asSeq(getListOfFiles())
-        .filter( file => extensions.has(file.ext))
-        .toMapOfOccurrences(file => file.ext)
+  .filter(file => extensions.has(file.ext))
+  .toMapOfOccurrences(file => file.ext)
 
 console.log('count of each file type:', countOfEachFileType);
 // Output:
@@ -122,33 +122,37 @@ const permissions = [
 
 const usersPermissions = asSeq(users)
   // Match users with permissions having the same group, return object with username and permission name {user, perm}
-  .innerJoin(permissions, user => user.group, perm => perm.group, (outer, inner) => ({user: outer.user, perm: inner.perm})) // results could be also mapped like this: ({user}, {perm}) => ({user, perm})
-            // -> {user: 'sa', perm: 'read'}},
-            //    {user: 'sa', perm: 'write'}},
-            //    {user: 'sa', perm: 'exec'}},
-            //    {user: 'guest', perm: 'read'}},
-            //    {user: 'any', perm: 'read'}},
-            //    {user: 'me', perm: 'read'}},
-            //    {user: 'me', perm: 'write'}},
-            //    {user: 'me', perm: 'exec'}}
+  .innerJoin(permissions, user => user.group, perm => perm.group, (outer, inner) => ({
+    // PS. results could be also mapped like this: ({user}, {perm}) => ({user, perm})
+    user: outer.user,
+    perm: inner.perm
+  }))
+  // -> {user: 'sa', perm: 'read'}},
+  //    {user: 'sa', perm: 'write'}},
+  //    {user: 'sa', perm: 'exec'}},
+  //    {user: 'guest', perm: 'read'}},
+  //    {user: 'any', perm: 'read'}},
+  //    {user: 'me', perm: 'read'}},
+  //    {user: 'me', perm: 'write'}},
+  //    {user: 'me', perm: 'exec'}}
   // Group by user and select/map only the permission name
   .groupBy(x => x.user, undefined, x => x.perm)
-          // -> {key: 'sa',    __group__: [ 'read', 'write', 'exec' ]},
-          //    {key: 'guest', __group__: [ 'read' ]},
-          //    {key: 'any',   __group__: [ 'read' ]},
-          //    {key: 'me' ,   __group__: [ 'read', 'write', 'exec' ]}
+  // -> {key: 'sa',    __group__: [ 'read', 'write', 'exec' ]},
+  //    {key: 'guest', __group__: [ 'read' ]},
+  //    {key: 'any',   __group__: [ 'read' ]},
+  //    {key: 'me' ,   __group__: [ 'read', 'write', 'exec' ]}
   // Map items into object with username and sorted array of permissions
   .map(group => ({user: group.key, permissions: group.sorted().toArray()}))
-      // -> {user: 'sa',    permissions: [ 'exec', 'read', 'write' ]},
-      //    {user: 'guest', permissions: [ 'read' ]},
-      //    {user: 'any',   permissions: [ 'read' ]},
-      //    {user: 'me' ,   permissions: [ 'exec', 'read', 'write' ]}
+  // -> {user: 'sa',    permissions: [ 'exec', 'read', 'write' ]},
+  //    {user: 'guest', permissions: [ 'read' ]},
+  //    {user: 'any',   permissions: [ 'read' ]},
+  //    {user: 'me' ,   permissions: [ 'exec', 'read', 'write' ]}
   // Sort by username
   .sortBy(x => x.user)
-        // -> {user: 'any',   permissions: [ 'read' ]},
-        //    {user: 'guest', permissions: [ 'read' ]},
-        //    {user: 'me' ,   permissions: [ 'exec', 'read', 'write' ]}
-        //    {user: 'sa',    permissions: [ 'exec', 'read', 'write' ]}
+  // -> {user: 'any',   permissions: [ 'read' ]},
+  //    {user: 'guest', permissions: [ 'read' ]},
+  //    {user: 'me' ,   permissions: [ 'exec', 'read', 'write' ]}
+  //    {user: 'sa',    permissions: [ 'exec', 'read', 'write' ]}
   .toArray();
 
 console.log('Users Permissions:', usersPermissions);
@@ -207,13 +211,13 @@ const graphB = [
 
 const averageDiff = asSeq(graphA)
   // Match points with same x value, return object with matching points from graphA and graphB {a,b}
-  .innerJoin(graphB, a => a.x, b => b.x, (a, b) => ({a, b})) 
-              // -> {a: {x: 0, y: 0 }, b: {x: 0, y: 0}},
-              //    {a: {x: 1, y: 2 }, b: {x: 1, y: 1}},
-              //    {a: {x: 2, y: 4 }, b: {x: 2, y: 4}},
-              //    {a: {x: 3, y: 6 }, b: {x: 3, y: 7}},
-              //    {a: {x: 4, y: 8 }, b: {x: 4, y: 6}},
-              //    {a: {x: 5, y: 10}, b: {x: 5, y: 8}}
+  .innerJoin(graphB, a => a.x, b => b.x, (a, b) => ({a, b}))
+  // -> {a: {x: 0, y: 0 }, b: {x: 0, y: 0}},
+  //    {a: {x: 1, y: 2 }, b: {x: 1, y: 1}},
+  //    {a: {x: 2, y: 4 }, b: {x: 2, y: 4}},
+  //    {a: {x: 3, y: 6 }, b: {x: 3, y: 7}},
+  //    {a: {x: 4, y: 8 }, b: {x: 4, y: 6}},
+  //    {a: {x: 5, y: 10}, b: {x: 5, y: 8}}
   // Map each matching item to the absolute difference between y value of points {a,b}
   .map(({a, b}) => Math.abs(a.y - b.y)) // -> 0, 1, 0, 1, 2, 2
   // Calculate average on all the values
@@ -275,6 +279,16 @@ chunksOfRecords.forEach(recordsSeq => saveToDatabase(recordsSeq));
   </dl><hr>  
 </details>
 
+<!-- append() -->
+<details>
+  <summary><samp><b>append()</b></samp> - <small><i>(same as <b>push</b>)</i></small> Returns a new sequence, with appended items at the end of the sequence</summary>
+  <h3><code>append(...items: T[]): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Zero or more items to append</dd>
+  </dl><hr>  
+</details>
+
 <!-- as() -->
 <details>
   <summary><samp><b>as()</b></samp> - <small><i>(Typescript only)</i></small> Cast the sequence's item type to another</summary>
@@ -307,16 +321,6 @@ chunksOfRecords.forEach(recordsSeq => saveToDatabase(recordsSeq));
     <dd>Can be negative, relative to end of sequence</dd>
     <dt>- fallback?</dt>
     <dd>Value to return if index not in range</dd>
-  </dl><hr>  
-</details>
-
-<!-- append() -->
-<details>
-  <summary><samp><b>append()</b></samp> - <small><i>(same as <b>push</b>)</i></small> Returns a new sequence, with appended items at the end of the sequence</summary>
-  <h3><code>append(...items: T[]): Seq&lt;T&gt;</code></h3>
-  <dl>
-    <dt>- items</dt>
-    <dd>Zero or more items to append</dd>
   </dl><hr>  
 </details>
 
@@ -392,13 +396,14 @@ console.log('Top 3 Courses', cached
 <details>
   <summary><samp><b>cartesian()</b></samp> Produces permutations of items among all provided sequences</summary>
 
-  <h3><code>cartesian&lt;Ts extends any[]&gt;(...sources: Iterables&lt;Ts&gt;): Seq&lt;[T, ...Ts]&gt;</code></h3>
+<h3><code>cartesian&lt;Ts extends any[]&gt;(...sources: Iterables&lt;Ts&gt;): Seq&lt;[T, ...Ts]&gt;</code></h3>
 > Useful for avoiding nesting for-loops. for example
+
 ```typescript
-for(const alignment of ['left', 'center', 'right']) {
-  for(const orientation of ['horizontal', 'vertical']) {
-    for(const disabled of [false, true]) {
-      for(const visibility of ['hidden', 'visible'])
+for (const alignment of ['left', 'center', 'right']) {
+  for (const orientation of ['horizontal', 'vertical']) {
+    for (const disabled of [false, true]) {
+      for (const visibility of ['hidden', 'visible'])
         console.log({alignment, orientation, disabled, visibility});
     }
   }
@@ -407,13 +412,13 @@ for(const alignment of ['left', 'center', 'right']) {
 // with cartesian()
 
 asSeq(['left', 'center', 'right']).cartesian(
-      ['horizontal', 'vertical'], 
-      [false, true],
-      ['hidden', 'visible']).forEach(([alignment, orientation, disabled, visibility]) => {
-    console.log({alignment, orientation, disabled, visibility});
+  ['horizontal', 'vertical'],
+  [false, true],
+  ['hidden', 'visible']).forEach(([alignment, orientation, disabled, visibility]) => {
+  console.log({alignment, orientation, disabled, visibility});
 });
 ```
- 
+
   <dl>
     <dt>- sources</dt>
     <dd>other sequences to produce the cartesian product with</dd>
@@ -691,7 +696,7 @@ Like diff() but also perform distinct() to remove duplicated items
 <details>
   <summary><samp><b>distinctUntilChanged()</b></samp> - Remove consecutive duplicates</summary>
 
-  <h3><code>distinctUntilChanged(keySelector?: Selector&lt;T, unknown&gt;): Seq&lt;T&gt;</code></h3>
+<h3><code>distinctUntilChanged(keySelector?: Selector&lt;T, unknown&gt;): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- keySelector?</dt>
     <dd>
@@ -699,13 +704,15 @@ Like diff() but also perform distinct() to remove duplicated items
     Commonly used to select by which property to match the items 
     </dd>
   </dl>
-  
-  <h3><code>distinctUntilChanged({equals}: { equals(prev: T, next: T): unknown; }): Seq&lt;T&gt;</code></h3>
-    <dl>
-      <dt>- {equals}</dt>
-      <dd>
-      A Function (specified as the objects' equals property) that checks if two items from the sequence equals or not, for finding duplicates</dd>
-    </dl>
+
+<h3><code>distinctUntilChanged({equals}: { equals(prev: T, next: T): unknown; }): Seq&lt;T&gt;</code></h3>
+<dl>
+  <dt>- {equals}</dt>
+  <dd>
+  A Function (specified as the objects' equals property) that checks if two items from the sequence equals or not, for
+  finding duplicates
+  </dd>
+</dl>
   <hr>  
 </details>
 
@@ -949,6 +956,118 @@ Seq&lt;T&gt;;}</code></h3>
   <hr>
 </details>
 
+<!-- flatHierarchy() -->
+<details>
+  <summary><samp><b>flatHierarchy()</b></samp> - Similar to flatMap(), but allows mapping deeper objects tree</summary>
+
+```typescript
+flatHierarchy<V1, V2, TRes = V2>(
+  selector1
+:
+(item: T, relativeIndex: number, absoluteIndex: number) => Iterable < V1 >,
+  selector2
+:
+(subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable < V2 >,
+  mapResult
+:
+(lastItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes
+):
+Seq<TRes>
+```
+
+<dl>
+  <dt>- selector1</dt>
+  <dd>Function that returns an iterable to flatten from each item in the <u>source</u> sequence</dd>
+  <dt>- selector2</dt>
+  <dd>Function that returns a child iterable from the parent <u>selector1</u> returned Iterable, to further flatten it</dd>
+
+  <dt>- mapResult</dt>
+  <dd>Function to map the items from all source and flattened child iterables, into desired value.<br>
+  The function being called for each permutation for items gathered from all flatten iterables.
+  </dd>
+</dl>
+
+> Each selector/mapping function' parameters provide the items being iterated over.  
+> First parameter is the item from the last/current iterated sequence.  
+> The rest of the parameters are the parent item, and other ancestor items.  
+> Last two parameters are the last/current item relative index in its sequence  
+> and absolute index relative all the flattened items (Like counting all items starting from zero)
+
+<u>Overload</u>
+
+```typescript
+flatHierarchy<V1, V2, V3, TRes = V3>(
+  selector1
+:
+(item: T, relativeIndex: number, absoluteIndex: number) => Iterable < V1 >,
+  selector2
+:
+(subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable < V2 >,
+  selector3
+:
+(subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable < V3 >,
+  mapResult
+:
+(lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes
+):
+Seq<TRes>
+```
+
+<dl>
+  <dt>- selector3</dt>
+  <dd>Function that returns a child iterable from the parent <u>selector2</u> returned Iterable, to further flatten it</dd>
+</dl>
+
+> there are overloads up to eight selectors
+
+<details>
+  <summary><small>Example</small></summary>
+
+```typescript
+interface MeetupGroup {
+  groupName: string;
+  events: {
+    title: string;
+    time: string;
+    address?: string;
+    link: string[];
+    agenda: {
+      title: string;
+      startTime: string;
+      endTime: string;
+      speakers: {
+        name: string;
+        title: string;
+        links: { title: string; url: string; }[];
+      }[];
+    }[];
+    attendees: string[];
+  }[];
+}
+
+const allArchitectsRepos = asSeq(getMeetupGroups())
+  .flatHierarchy(group => group.events,
+    event => event.agenda,
+    agenda => agenda.speakers,
+    speaker => speaker.links,
+    (link, speaker) => ({speaker, url: link.url})
+  )
+  .filter(
+    speakerLink => speakerLink.url.includes('github.com') &&
+      speakerLink.speaker.title.includes('Architect')
+  )
+  .distinct(speakerLink => `${speakerLink.speaker.name}|${speakerLink.url}`)
+  .map(speakerLink => ({
+    speaker: speakerLink.speaker.name,
+    title: speakerLink.speaker.title,
+    repo: speakerLink.url
+  }));
+```
+
+</details> 
+<hr>
+</details>
+
 <!-- flatMap() -->
 <details>
   <summary><samp><b>flatMap()</b></samp> - <small><i>(Like Array.flatMap)</i></small> Map each item into Iterable and flat them all into a new sequence</summary>
@@ -1055,12 +1174,10 @@ const groupByXY = xyz.groupBy(
 );
 
 const volumeGroupByX = xyz.groupBy(
-        xyz => xyz.x, // key: x
-        undefined, // Key is already a comparable value
-        xyz => xyz.x ** 2 + xyz.y **2 + xyz.z ** 2 // Volume
+  xyz => xyz.x, // key: x
+  undefined, // Key is already a comparable value
+  xyz => xyz.x ** 2 + xyz.y ** 2 + xyz.z ** 2 // Volume
 );
-
-
 ```
 
   </details>
@@ -1855,7 +1972,10 @@ const [aboveFifty, fiftyAndBelow] = asSeq(measurements).partition(x => x.value >
 
 const {matched, unmatched} = asSeq(measurements).partition(
   (msr): msr is MeasurementEx => 'z' in msr,
-  (matched, unmatched) => ({matched, unmatched: unmatched.map(msr => ({...msr, z: msr.x * msr.y} as MeasurementEx)).cache()})
+  (matched, unmatched) => ({
+    matched,
+    unmatched: unmatched.map(msr => ({...msr, z: msr.x * msr.y} as MeasurementEx)).cache()
+  })
 );
 // -> {
 //      matched:   [ {x: 2, y: 2, value: 15, z: 2}, {x: 4, y: 4, value: 99, z: 4} ],
@@ -1866,6 +1986,24 @@ const {matched, unmatched} = asSeq(measurements).partition(
 
   </details>
   <hr>
+</details>
+
+<!-- partitionWhile() -->
+<details>
+  <summary><samp><b>partitionWhile()</b></samp> - Split items into two sequences, first with items from beginning of sequence while they match a condition and all the rest in the second</summary>
+<h3><code>partitionWhile(condition: Condition&lt;T&gt;): [first: Seq&lt;T&gt;, second: Seq&lt;T&gt;] &amp; { first: Seq&lt;T&gt;; second: Seq&lt;T&gt;; }</code></h3>
+
+  <dl>
+    <dt>- condition</dt>
+    <dd>Function that checks the condition on each item</dd>
+    <dt>RETURNS</dt>
+    <dd>An object that is both a tuple and with properties:
+      <li><code>[first:Seq&lt;T&gt;, second:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> sequence at index 0 and the <b>second</b> sequence at index 1</li>
+      <li><code>{first: Seq&lt;T&gt;; second: Seq&lt;T&gt;;}</code>  - An object with properties for <b>first</b> and <b>second</b></li>
+    </dd>
+  </dl>
+
+<hr>
 </details>
 
 <!-- prepend() -->
@@ -2199,7 +2337,7 @@ Checkout the simplifies versions for sorting <a href="#sorted">sorted()</a>, <a 
 
 ```typescript
 const topFiveStudents = students.sort(
-  (a, b) => b.grade  - a.grade, // Reverse sorting  
+  (a, b) => b.grade - a.grade, // Reverse sorting  
   5, // First 5  
   {stabe: true}
 );
@@ -2310,7 +2448,7 @@ years.sorted(true);
 
 <!-- split() -->
 <details>
-  <summary><samp><b>split()</b></samp> - Split into two sequences by condition</summary>
+  <summary><samp><b>split()</b></samp> - Split into several sequences at each item that matches a condition</summary>
 
 
 <h3><code><h3><code>split(condition: Condition&lt;T&gt;, opts?: { keepSeparator?: 'LeftChunk' | 'SeparateChunk' | 'RightChunk'; maxChunks?: number; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3></code></h3>
@@ -2329,11 +2467,6 @@ years.sorted(true);
         <dt>- maxChunks</dt>
         <dd>Optionally limits the maximum number of chunks to split to</dd>
       </dl>
-    </dd>
-    <dt>RETURNS</dt>
-    <dd>An object that is both a tuple and with properties:
-      <li><code>[first:Seq&lt;T&gt;, second:Seq&lt;T&gt;]</code>  - A Tuple with the <b>first</b> sequence at index 0 and the <b>second</b> sequence at index 1</li>
-      <li><code>{first: Seq&lt;T&gt;; second: Seq&lt;T&gt;;}</code>  - An object with properties for <b>first</b> and <b>second</b></li>
     </dd>
   </dl>
 
@@ -2601,7 +2734,7 @@ const tryToBuyTheSameThisTimeAgain = asSeq(newProceries).takeOnly(
     <summary>Example</summary>
 
 ```typescript
-const wordsSeq = asSeq(['I','think','therefore','I','am','or','am','I']);
+const wordsSeq = asSeq(['I', 'think', 'therefore', 'I', 'am', 'or', 'am', 'I']);
 const wordCountMap = wordsSeq.toMapOfOccurrences();
 console.log(wordCountMap);
 // -> {'I' => 3, 'think' => 1, 'therefore' => 1, 'am' => 2,'or' => 1}
@@ -2724,6 +2857,119 @@ seq.transform(seq => seq.concat(seq.take(10)))
   <hr>
 </details>
 
+<!-- window() -->
+<details>
+  <summary><samp><b>window()</b></samp> - Sliding window - Breaks the source sequence into sub-sequences (windows) of a given size</summary>
+
+<h3><code>window(size: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- size</dt>
+    <dd>The window size</dd>
+  </dl>
+
+<h3><code>window(size: number, step: number): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- step</dt>
+    <dd>The number of items to slide/skip in the source sequence for starting the next window (default: 1)</dd>
+  </dl>
+
+<h3><code>window(size: number, opts: { leftOverflow?: boolean; rightOverflow?: boolean; padWith?: T; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- opts</dt>
+    <dd>Options to adjust the way the windows are produced
+    <dl>
+      <dt>- leftOverflow (optional)</dt>
+      <dd>Determine if to create windows with fewer items from the beginning of the sequence, starting with only the first item in the first window</dd>
+      <dt>- rightOverflow (optional)</dt>
+      <dd>Determine if to create windows with partial items at the end of the sequence, gradually producing windows with fewer and fewer items</dd>
+      <dt>- padWith (optional)</dt>
+      <dd>A value to pad the window when overflow is used, ensuring window size is always as specified</dd>
+    </dl>
+  </dd>
+  </dl>
+
+<h3><code>window(size: number, opts: { exactSize: boolean; }): Seq&lt;Seq&lt;T&gt;&gt;</code></h3>
+  <dl>
+    <dt>- opts</dt>
+    <dd>Options to adjust the way the windows are produced
+    <dl>
+      <dt>- exactSize</dt>
+      <dd>Determine if to take only windows of exactly the given size.  
+      In case the source sequence has fewer items than the given window size, no windows are produced and resulting sequence is empty</dd>
+  </dl>
+  </dd>  
+  </dl>
+
+> The following is an illustration how the various options affects the produced windows
+
+```typescript
+const seq = asSeq([1, 2, 3, 4, 5]);
+
+seq.window(3);               seq.window(3, 2);          seq.window(100);          seq.window(100, { exactSize: true });
+// [                         [                          [                         []
+//   [ 1 ,2, 3 ],              [ 1 ,2, 3 ],               [ 1, 2, 3, 4, 5 ]
+//      [ 2 ,3 ,4 ],                 [ 3 ,4 ,5 ]        ]
+//         [ 3 ,4 ,5 ]       ]
+// ]
+
+seq.window(3, { leftOverflow: true });      seq.window(3, { leftOverflow: true, padWidth: 0 });
+// [                                        [
+//   [ 1 ],                                   [ 0, 0, 1 ],
+//   [ 1 ,2 ],                                   [ 0, 1 ,2 ],
+//   [ 1 ,2, 3 ],                                   [ 1 ,2, 3 ],
+//      [ 2 ,3 ,4 ],                                   [ 2 ,3 ,4 ],
+//         [ 3 ,4 ,5 ]                                    [ 3 ,4 ,5 ]
+// ]                                        ]
+
+seq.window(3, { rightOverflow: true });     seq.window(3, { rightOverflow: true, padWidth: 0 });
+// [                                        [
+//   [ 1 ,2, 3 ],                             [ 1 ,2, 3 ],
+//      [ 2 ,3 ,4 ],                             [ 2 ,3 ,4 ],
+//         [ 3 ,4 ,5 ],                             [ 3 ,4 ,5 ],
+//            [ 4 ,5 ],                                [ 4 ,5, 0 ],
+//               [ 5 ]                                    [ 5, 0, 0 ]
+// ]                                        ]
+
+seq.window(3, { leftOverflow: true, rightOverflow: true });    seq.window(3, { leftOverflow: true, rightOverflow: true, padWidth: 0 });
+// [                                                           [
+//   [ 1 ],                                                      [ 0, 0, 1 ],
+//   [ 1 ,2 ],                                                      [ 0, 1 ,2 ],
+//   [ 1 ,2, 3 ],                                                      [ 1 ,2, 3 ],
+//      [ 2 ,3 ,4 ],                                                      [ 2 ,3 ,4 ],
+//         [ 3 ,4 ,5 ]                                                       [ 3 ,4 ,5 ]
+//            [ 4 ,5 ],                                                         [ 4 ,5, 0 ],
+//               [ 5 ]                                                             [ 5, 0, 0 ]
+// ]                                                           ]
+``` 
+
+  <details>
+    <summary>Example</summary>
+
+```typescript
+const dailyTemperatures = asSeq(loadYearlyTemperatures(2020));
+
+const dailyAvgTemperatureOfLast7Days = dailyTemperatures.window(7) // 7 days window
+  .map(sevenDaysWindow => ({
+    effectiveDate: sevenDaysWindow.last()!.date,
+    averageTemperature: sevenDaysWindow.average(dailyMeasurement => dailyMeasurement.temperature)
+   }))
+  .toArray();
+// Output:
+// [ 
+//   { effectiveDate: '2020-01-07', averageTemperature: 13 },
+//   { effectiveDate: '2020-01-08', averageTemperature: 15 },
+//   { effectiveDate: '2020-01-09', averageTemperature: 10 },
+//   ...
+//   { effectiveDate: '2020-12-31', averageTemperature: 21 },
+//   { effectiveDate: '2020-12-30', averageTemperature: 23 },
+//   { effectiveDate: '2020-12-29', averageTemperature: 20 },
+// ]
+```
+
+  </details>
+  <hr>
+</details>
+
 <!-- zip() -->
 <details>
   <summary><samp><b>zip()</b></samp> - Returns a sequence that each item is a Tuple with items from each sequence at the same index</summary>
@@ -2840,9 +3086,12 @@ interface GroupedSeq<K, T> extends Seq<T> {
 ### `SeqOfGroups` Interface
 
 Returned by groupBy() on regular sequence.
+
 ```typescript
-interface SeqOfGroups<K, T> extends Seq<GroupedSeq<K, T>> {}
+interface SeqOfGroups<K, T> extends Seq<GroupedSeq<K, T>> {
+}
 ```
+
 It's a `Seq<GroupedSeq>` with the following functionalities
 
 <!-- mapInGroup() -->
@@ -3038,7 +3287,7 @@ const data = asSeq([
   {id: 8, x: 2, y: 2, series: 'misses', radius: 1}
 ]);
 
-const group1: Map<string, Map<{x: number; y: number;}, number[]>> = data
+const group1: Map<string, Map<{ x: number; y: number; }, number[]>> = data
   .groupBy(p => p.series)
   .thenGroupBy(p => ({x: p.x, y: p.y}))
   .mapInGroup(p => p.id)
@@ -3170,9 +3419,10 @@ i.e.
 ```typescript 
 SeqOfMultiGroups<[string, number, number, number, { id: number; }], number>
 ```
+
 Represents hierarchy of group-by within group-by, where the first type in the tuple of types is the top/current key<br>
 <code>[<b><mark>string</mark></b>, <small>number, number, number, { id: number; }</small>]</code><br>
-The rest of the types in the tuple, represents each key type in the inner groups 
+The rest of the types in the tuple, represents each key type in the inner groups
 </details>
 <hr>
 
