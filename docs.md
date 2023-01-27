@@ -1891,6 +1891,19 @@ If sequence is empty, returns a fallback value
   <hr>  
 </details>
 
+<!-- padEnd() -->
+<details>
+  <summary><samp><b>padEnd()</b></samp> - Fill the sequence with a given value in case it's shorter than desired length</summary>
+  <h3><code>padEnd(length: number, value: T): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- length</dt>
+    <dd>The minimum length of the resulting sequence, which will be padded if source sequence is shorter</dd>
+    <dt>- value</dt>
+    <dd>The value to pad with</dd>
+  </dl>
+<hr>
+</details>
+
 <!-- partition() -->
 <details>
   <summary><samp><b>partition()</b></samp> - Split items by condition into sequences of matched items and unmatched items</summary>
