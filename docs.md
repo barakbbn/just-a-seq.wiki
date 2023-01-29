@@ -2237,6 +2237,38 @@ const {matched, unmatched} = asSeq(measurements).partition(
   <hr>
 </details>
 
+<!-- scan() -->
+<details>
+  <summary><samp><b>scan()</b></samp> - Produces a sequence of cumulative results by applying an operation on each element and the intermediate result</summary>
+
+<h3><code>scan(accumulator: (previousValue: T, currentValue: T, currentIndex: number) => T): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- accumulator</dt>
+    <dd>Operation/Transformation applied to the intermediate result and the element</dd>
+  </dl>
+
+<h3><code>scan&lt;U&gt;(accumulator: (previousValue: U, currentValue: T, currentIndex: number) => U, initialValue: U): Seq&lt;U&gt;</code></h3>
+
+  <dl>
+    <dt>- initialValue</dt>
+    <dd>Initial value to start the sequence with</dd>
+  </dl>
+
+  <details>
+    <summary>Example</summary>
+
+```typescript
+const runningTotal = asSeq(getListOfFiles())
+  .scan((total, file) => total + file.size, 0)
+  .skipFirst() // Skip initial value 0
+  .toArray();
+
+console.log(runningTotal);
+```
+  </details>
+<hr>
+</details>
+
 <!-- skip() -->
 <details>
   <summary><samp><b>skip()</b></samp> - Remove one or more items from beginning of the sequence</summary>
