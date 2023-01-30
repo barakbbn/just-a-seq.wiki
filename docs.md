@@ -256,6 +256,62 @@ chunksOfRecords.forEach(recordsSeq => saveToDatabase(recordsSeq));
 
 ### `Seq` Interface
 
+<!-- aggregate() -->
+<details>
+  <summary><samp><b>aggregate()</b></samp> - Aggregate the items in the sequence into a single value, by providing an initial-value and result-selector</summary>
+
+<h3><code>aggregate&lt;U, TRes&gt;(initialValue: U, aggregator: (previousValue: U, currentValue: T, currentIndex: number) =&gt; U, resultSelector: (aggregatedValue: U) =&gt; TRes): TRes</code></h3>
+  <dl>
+    <dt>- initialValue</dt>
+    <dd>Initial value start reducing with</dd>
+    <dt>- aggregator</dt>
+    <dd>Function that takes an accumulated value and the next value in the sequence and return a reduced/accumulated value</dd>
+    <dt>- resultSelector</dt>
+    <dd>Function that map the aggregated result into a final value (see example)</dd>
+  </dl>
+ <details>
+   <summary><small>Example</small></summary>
+
+```typescript
+const dailyTemperatures = asSeq(loadYearlyTemperaturesDailyAverages(2020));
+const yearlyAverage = dailyTemperatures.aggregate(
+  {count: 0, sum: 0},
+  (prev, curr) => ({count: prev.count + curr.measurementsCount, sum: prev.sum + curr.dailyAvgTemperature * curr.measurementsCount}),
+  value => value.count? value.sum/value.count: 0
+);
+```
+  </details>
+  <hr>
+</details>
+
+<!-- aggregateRight() -->
+<details>
+<summary><samp><b>aggregateRight()</b></samp> - Aggregate the items in reverse order, into a single value, by providing an initial-value and result-selector</summary>
+
+<h3><code>aggregateRight&lt;U, TRes&gt;(initialValue: U, aggregator: (previousValue: U, currentValue: T, currentIndex: number) =&gt; U, resultSelector: (aggregatedValue: U) =&gt; TRes): TRes</code></h3>
+  <dl>
+    <dt>- initialValue</dt>
+    <dd>Initial value start reducing with</dd>
+    <dt>- aggregator</dt>
+    <dd>Function that takes an accumulated value and the next value in the sequence and return a reduced/accumulated value</dd>
+    <dt>- resultSelector</dt>
+    <dd>Function that map the aggregated result into a final value (see example)</dd>
+  </dl>
+ <details>
+   <summary><small>Example</small></summary>
+
+```typescript
+const dailyTemperatures = asSeq(loadYearlyTemperatures(2020));
+const minMaxDiff = dailyTemperatures.aggregateRight(
+  {min: Math.MAX_SAFE_INTEGER, max: Math.MIN_SAFE_INTEGER},
+  (prev, curr) => ({min: Math.min(prev.min, curr.temperature), max: Math.max(prev.max, curr.temperature)}),
+  value => value.max - value.min
+);
+```
+  </details>
+  <hr>
+</details>
+
 <!-- all() -->
 <details>
   <summary><samp><b>all()</b></samp> - <small><i>(same as <b>every</b>)</i></small> Checks whether all items match a condition</summary>
@@ -961,20 +1017,10 @@ Seq&lt;T&gt;;}</code></h3>
   <summary><samp><b>flatHierarchy()</b></samp> - Similar to flatMap(), but allows mapping deeper objects tree</summary>
 
 ```typescript
-flatHierarchy<V1, V2, TRes = V2>(
-  selector1
-:
-(item: T, relativeIndex: number, absoluteIndex: number) => Iterable < V1 >,
-  selector2
-:
-(subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable < V2 >,
-  mapResult
-:
-(lastItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes
-):
-Seq<TRes>
+flatHierarchy<V1, V2, TRes = V2>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
+                                 selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
+                                 mapResult: (lastItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
 ```
-
 <dl>
   <dt>- selector1</dt>
   <dd>Function that returns an iterable to flatten from each item in the <u>source</u> sequence</dd>
@@ -996,21 +1042,10 @@ Seq<TRes>
 <u>Overload</u>
 
 ```typescript
-flatHierarchy<V1, V2, V3, TRes = V3>(
-  selector1
-:
-(item: T, relativeIndex: number, absoluteIndex: number) => Iterable < V1 >,
-  selector2
-:
-(subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable < V2 >,
-  selector3
-:
-(subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable < V3 >,
-  mapResult
-:
-(lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes
-):
-Seq<TRes>
+flatHierarchy<V1, V2, V3, TRes = V3>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
+                                     selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
+                                     selector3: (subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable<V3>,
+                                     mapResult: (lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
 ```
 
 <dl>
