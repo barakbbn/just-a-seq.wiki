@@ -1012,14 +1012,41 @@ Seq&lt;T&gt;;}</code></h3>
   <hr>
 </details>
 
-<!-- flatHierarchy() -->
+<!-- flatMap() -->
 <details>
-  <summary><samp><b>flatHierarchy()</b></samp> - Similar to flatMap(), but allows mapping deeper objects tree</summary>
+  <summary><samp><b>flatMap()</b></samp> - <small><i>(Like Array.flatMap)</i></small> Map each item into Iterable and flat its items into a new sequence</summary>
+
+> flatMap() is a shorthand for <code>const flatSeq = seq.map(x =&gt; x.items).flat();</code>
+
+<h3><code>flatMap&lt;U&gt;(selector: Selector&lt;T, Iterable&lt;U&gt;&gt;): Seq&lt;U&gt;</code></h3>
+  <dl>
+    <dt>- selector</dt>
+    <dd>Function that returns an iterable from each item, to flat it.</dd>
+  </dl>
+
+<h3><code>flatMap&lt;V1, TRes = V1&gt;(selector: Selector&lt;T, Iterable&lt;V1&gt;&gt;, mapResult?: (subItem: V1, parent: T, index: number) =&gt; TRes): Seq&lt;TRes&gt;</code></h3>
+  <dl>
+    <dt>- mapResult</dt>
+    <dd>Function used to further map each sub-item to a different value.<br>
+    Commonly used to select by which property to extract from the items.
+    </dd>
+  </dl>
+
+  <details>
+    <summary><small>Example</small></summary>
 
 ```typescript
-flatHierarchy<V1, V2, TRes = V2>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
-                                 selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
-                                 mapResult: (lastItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
+const allFilesPaths = foldersSeq.flatMap(f => f.files, (file, folder) => folder.name + '/' + file.name);
+```
+
+  </details>
+
+> there are overloads with up to eight selectors, which provide the ability to flat deep hierarchy of Iterables
+
+```typescript
+flatMap<V1, V2, TRes = V2>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
+                           selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
+                           mapResult: (lastItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
 ```
 <dl>
   <dt>- selector1</dt>
@@ -1033,27 +1060,21 @@ flatHierarchy<V1, V2, TRes = V2>(selector1: (item: T, relativeIndex: number, abs
   </dd>
 </dl>
 
-> Each selector/mapping function' parameters provide the items being iterated over.  
+> Each selector/mapping function's parameters provide the items being iterated over.  
 > First parameter is the item from the last/current iterated sequence.  
 > The rest of the parameters are the parent item, and other ancestor items.  
-> Last two parameters are the last/current item relative index in its sequence  
-> and absolute index relative all the flattened items (Like counting all items starting from zero)
+> Last two parameters are: 
+> - the relative index of the last/current item in its sequence  
+> - The absolute index relative all the flattened items (Like counting all items starting from zero)
 
 <u>Overload</u>
 
 ```typescript
-flatHierarchy<V1, V2, V3, TRes = V3>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
+flatMap<V1, V2, V3, TRes = V3>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
                                      selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
                                      selector3: (subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable<V3>,
                                      mapResult: (lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
 ```
-
-<dl>
-  <dt>- selector3</dt>
-  <dd>Function that returns a child iterable from the parent <u>selector2</u> returned Iterable, to further flatten it</dd>
-</dl>
-
-> there are overloads up to eight selectors
 
 <details>
   <summary><small>Example</small></summary>
@@ -1081,7 +1102,7 @@ interface MeetupGroup {
 }
 
 const allArchitectsRepos = asSeq(getMeetupGroups())
-  .flatHierarchy(group => group.events,
+  .flatMap(group => group.events,
     event => event.agenda,
     agenda => agenda.speakers,
     speaker => speaker.links,
@@ -1100,33 +1121,7 @@ const allArchitectsRepos = asSeq(getMeetupGroups())
 ```
 
 </details> 
-<hr>
-</details>
 
-<!-- flatMap() -->
-<details>
-  <summary><samp><b>flatMap()</b></samp> - <small><i>(Like Array.flatMap)</i></small> Map each item into Iterable and flat them all into a new sequence</summary>
-
-> flatMap() is a shorthand for <code>const flatSeq = seq.map(x =&gt; x.items).flat();</code>
-
-<h3><code>flatMap&lt;U, R&gt;(selector: Selector&lt;T, Iterable&lt;U&gt;&gt;, mapResult?: (subItem: U, parent: T, index: number) =&gt; R): Seq&lt;R&gt;</code></h3>
-  <dl>
-    <dt>- selector?</dt>
-    <dd>Function that returns an iterable from each item, to flat it.</dd>
-    <dt>- mapResult?</dt>
-    <dd>Function further map each sub-item to a different value.<br>
-    Commonly used to select by which property to match the items.
-    </dd>
-  </dl>
-
-  <details>
-    <summary><small>Example</small></summary>
-
-```typescript
-const allFilesPaths = foldersSeq.flatMap(f => f.files, (file, folder) => folder.name + '/' + file.name);
-```
-
-  </details>
 <hr>  
 </details>
 
