@@ -2835,7 +2835,7 @@ console.log(distinctFiles);
 <details>
   <summary><samp><b>toSet()</b></samp> - Return a new Set with distinct items</summary>
 
-<h3><code>toSet&lt;K, V&gt;(keySelector: Selector&lt;T, K&gt;): Map&lt;K, V&gt;</code></h3>
+<h3><code>toSet(keySelector: Selector&lt;T, unknown&gt;): Set&lt;T&gt;</code></h3>
   <dl>
     <dt>- keySelector?</dt>
     <dd>
@@ -2843,6 +2843,15 @@ console.log(distinctFiles);
     Commonly used to select by which property to match the items
     </dd>
   </dl>
+
+<h3><code>toSet&lt;V&gt;(keySelector: Selector&lt;T, unknown&gt;, valueSelector: Selector&lt;T, V&gt;): Set&lt;V&gt;</code></h3>
+  <dl>
+    <dt>- valueSelector</dt>
+    <dd>Map each item to another value to put in the Set object</dd>
+  </dl>
+
+> This overload is useful instead of performing `seq.distinct(item => item.id).map(item => item.value).toSet()`  
+> just do `seq.toSet(item => item.id, item => item.value)`
   <hr>  
 </details>
 
@@ -2890,6 +2899,130 @@ seq.transform(seq => seq.concat(seq.take(10)))
   </details>
 
   <hr>
+</details>
+
+<!-- traverseBreadthFirst() -->
+<details>
+<summary><samp><b>traverseBreadthFirst()</b></samp> - Flatten objects hierarchy/tree by traversing each item and its children in Breadth-First manner</summary>
+<h3><code>traverseBreadthFirst(childrenSelector: (item: T, parent: T, depth: number) => Iterable&lt;T&gt;): Seq&lt;T&gt;</code></h3>
+<dl>
+  <dt>- childrenSelector</dt>
+  <dd>
+  Function that returns an iterable from each item, to flat it and further traverse its items.
+  <dl>
+    <dt>- item</dt>
+    <dd>The current item being traversed and for which should return a children Iterable</dd>
+    <dt>- parent</dt>
+    <dd>The parent of the <u>item</u> property - (Will be <b>undefined</b> for the top level items which don't have parents)</dd>
+    <dt>- depth</dt>
+    <dd>The depth of the item in the hierarchy tree, (staring from zero for the top root items)</dd>
+    <dt>RETURN</dt>
+    <dd>
+    An Iterable with the item's children to keep traversing. The current item being traversed and for which should return a children Iterable.<br>
+    <b>* In order not to traverse an item's children, return an empty array [] as the children</b>
+    </dd>
+  </dl>
+  </dd>
+</dl>
+
+<h3><code>traverseBreadthFirst(childrenSelector: (item: T, parent: T, depth: number, filteredOut: boolean) => Iterable&lt;T&gt;, filter: (item: T, parent: T, depth: number) => boolean): Seq&lt;T&gt;</code></h3>
+<dl>
+  <dt>- childrenSelector</dt>
+  <dd>
+    <dl>
+      <dt>- filteredOut</dt>
+      <dd>Indicates if this item was filtered-out using the <u>filter</u> function parameter</dd>
+    </dl>
+  </dd>
+  <dt> -filter</dt>
+  <dd>
+  Function to determine if this items should be included in the resulting sequence or not
+    <dl>
+      <dt>- item</dt>
+      <dd>The current item being traversed and should determine if to include in the resulting sequence or not</dd>
+      <dt>- parent</dt>
+      <dd>The parent of the <u>item</u> property - (Will be <b>undefined</b> for the top level items which don't have parents)</dd>
+      <dt>- depth</dt>
+      <dd>The depth of the item in the hierarchy tree, (staring from zero for the top root items)</dd>
+      <dt>RETURN</dt>
+      <dd>Truthy value - to include this item in the resulting sequence, Falsy value - otherwise</dd>
+    </dl>
+  </dd>
+</dl>
+<details>
+<summary id="traverse-breadth-first-example">Example</summary>
+
+```typescript
+const currentDirectory = process.cwd();
+
+  const projectFilesAndFolders = asSeq([currentDirectory]).traverseBreadthFirst(
+    (path, parent, depth, filteredOut) => {
+      if (filteredOut) return []; // If path filtered-out don't further traverse it
+      if (!fs.statSync(path, {throwIfNoEntry: false})?.isDirectory()) return []; // If path is not a directory (but a file) there are no children
+      return asSeq(fs.readdirSync(path)).map(child => path + '/' + child); // Return directoy's content
+    },
+    
+    path => path[path.lastIndexOf('/') + 1] !== '.' // Don't include hidden paths that starts with a dot
+    
+  ).toArray();
+
+  console.log('Project Files and Folders',projectFilesAndFolders.length, projectFilesAndFolders);
+```
+</details>
+<hr>
+</details>
+
+<!-- traverseDepthFirst() -->
+<details>
+<summary><samp><b>traverseDepthFirst()</b></samp> - Flatten objects hierarchy/tree by traversing each item and its children in Depth-First manner</summary>
+<h3><code>traverseDepthFirst(childrenSelector: (item: T, parent: T, depth: number) => Iterable&lt;T&gt;): Seq&lt;T&gt;</code></h3>
+<dl>
+  <dt>- childrenSelector</dt>
+  <dd>
+  Function that returns an iterable from each item, to flat it and further traverse its items.
+  <dl>
+    <dt>- item</dt>
+    <dd>The current item being traversed and for which should return a children Iterable</dd>
+    <dt>- parent</dt>
+    <dd>The parent of the <u>item</u> property - (Will be <b>undefined</b> for the top level items which don't have parents)</dd>
+    <dt>- depth</dt>
+    <dd>The depth of the item in the hierarchy tree, (staring from zero for the top root items)</dd>
+    <dt>RETURN</dt>
+    <dd>
+    An Iterable with the item's children to keep traversing. The current item being traversed and for which should return a children Iterable.<br>
+    <b>* In order not to traverse an item's children, return an empty array [] as the children</b>
+    </dd>
+  </dl>
+  </dd>
+</dl>
+
+<h3><code>traverseDepthFirst(childrenSelector: (item: T, parent: T, depth: number, filteredOut: boolean) => Iterable&lt;T&gt;, filter: (item: T, parent: T, depth: number) => boolean): Seq&lt;T&gt;</code></h3>
+<dl>
+  <dt>- childrenSelector</dt>
+  <dd>
+    <dl>
+      <dt>- filteredOut</dt>
+      <dd>Indicates if this item was filtered-out using the <u>filter</u> function parameter</dd>
+    </dl>
+  </dd>
+  <dt> -filter</dt>
+  <dd>
+  Function to determine if this items should be included in the resulting sequence or not
+    <dl>
+      <dt>- item</dt>
+      <dd>The current item being traversed and should determine if to include in the resulting sequence or not</dd>
+      <dt>- parent</dt>
+      <dd>The parent of the <u>item</u> property - (Will be <b>undefined</b> for the top level items which don't have parents)</dd>
+      <dt>- depth</dt>
+      <dd>The depth of the item in the hierarchy tree, (staring from zero for the top root items)</dd>
+      <dt>RETURN</dt>
+      <dd>Truthy value - to include this item in the resulting sequence, Falsy value - otherwise</dd>
+    </dl>
+  </dd>
+</dl>
+
+> See example of <a href="#traverse-breadth-first-example">traverseBreadthFirst()</a>
+<hr>
 </details>
 
 <!-- union() -->
