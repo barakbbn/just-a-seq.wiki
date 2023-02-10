@@ -2638,6 +2638,24 @@ years.sorted(true);
   </dl><hr>  
 </details>
 
+<!-- takeByKeys() -->
+<details>
+  <summary><samp><b>takeByKeys()</b></samp> - Keep <b>all</b> occurrences of items that have their key exists in collection of provided keys</summary>
+
+<h3><code>takeByKeys&lt;K&gt;(keys: Iterable&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeByKeys&lt;K&gt;(keys: ReadonlySet&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeByKeys&lt;K&gt;(keys: ReadonlyMap&lt;K, unknown&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- keys</dt>
+    <dd>The keys to remove from source sequence for items having the same key</dd>
+    <dt>- keySelector</dt>
+    <dd>Returns a key value from the source items that can be checked if exists in the <i>keys</i> parameter.<br>
+    </dd>
+  </dl>
+
+  <hr>
+</details>
+
 <!-- takeLast() -->
 <details>
   <summary><samp><b>takeLast()</b></samp> - Keeps/Take only last one or more items from the end</summary>
