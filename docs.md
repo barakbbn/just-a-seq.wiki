@@ -734,6 +734,60 @@ Like diff() but also perform distinct() to remove duplicated items
 <hr>  
 </details>
 
+<!-- diffMatch() -->
+<details>
+  <summary><samp><b>diffMatch()</b></samp> - Returns matching and different items compared to another iterable</summary>
+
+<h3><code>diffMatch(second: Iterable&lt;T&gt;): { firstMatched: CachedSeq&lt;T&gt;; firstDiff: CachedSeq&lt;T&gt;; secondMatched: CachedSeq&lt;T&gt;; secondDiff: CachedSeq&lt;T&gt;; }</code></h3>
+  <dl>
+    <dt>- second</dt>
+    <dd>The second iterable with items to separate into matching and different items</dd>
+    <dt>RETURNS</dt>
+    <dd>
+    An object with the resulting matches and differences
+      <dl>
+        <dt>- firstMatched</dt>
+        <dd>The items from the first/source sequence that have matching items in the second Iterable</dd>
+        <dt>- firstDiff</dt>
+        <dd>The items from the first/source sequence that do not exist in the second Iterable</dd>
+        <dt>- secondMatched</dt>
+        <dd>The items from the second Iterable that have matching items in the first/source sequence</dd>
+        <dt>- secondDiff</dt>
+        <dd>The items from the second Iterable that do not exist in the first/source sequence</dd>
+      </dl>
+    </dd>
+  </dl>
+
+<h3><code>diffMatch(second: Iterable&lt;T&gt;, keySelector: (item: T) =&gt; unknown): { firstMatched: CachedSeq&lt;T&gt;; firstDiff: CachedSeq&lt;T&gt;; secondMatched: CachedSeq&lt;T&gt;; secondDiff: CachedSeq&lt;T&gt;; }</code></h3>
+<h3><code>diffMatch&lt;U = T&gt;(second: Iterable&lt;U&gt;, keySelector: (item: T | U) =&gt; unknown): { firstMatched: CachedSeq&lt;T&gt;; firstDiff: CachedSeq&lt;T&gt;; secondMatched: CachedSeq&lt;U&gt;; secondDiff: CachedSeq&lt;U&gt;; }</code></h3>
+  <dl>
+    <dt>- keySelector</dt>
+    <dd>Function that returns a comparable value from each item, to match by it.<br>
+    Commonly used to select by which property to match the items 
+    </dd>
+  </dl>
+<h3><code>diffMatch&lt;R, U = T&gt;(second: Iterable&lt;U&gt;, keySelector: (item: T | U) =&gt; unknown, resultSelector: (firstMatched: CachedSeq&lt;T&gt;, firstDiff: CachedSeq&lt;T&gt;, secondMatched: CachedSeq&lt;U&gt;, secondDiff: CachedSeq&lt;U&gt;) =&gt; R): R</code></h3>
+  <dl>
+    <dt>- resultSelector</dt>
+    <dd>
+    Function that map the matched and unmatched sequences into custom result
+      <dl>
+        <dt>- firstMatched</dt>
+        <dd>The items from the first/source sequence that have matching items in the second Iterable</dd>
+        <dt>- firstDiff</dt>
+        <dd>The items from the first/source sequence that do not exist in the second Iterable</dd>
+        <dt>- secondMatched</dt>
+        <dd>The items from the second Iterable that have matching items in the first/source sequence</dd>
+        <dt>- secondDiff</dt>
+        <dd>The items from the second Iterable that do not exist in the first/source sequence</dd>
+      </dl>
+    </dd>
+    <dt>RETURNS</dt>
+    <dd>The return value of the resultSelector function</dd>
+  </dl>
+<hr>  
+</details>
+
 <!-- distinct() -->
 <details>
   <summary><samp><b>distinct()</b></samp> - Return distinct items, by removing duplicated items</summary>
