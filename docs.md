@@ -1950,6 +1950,22 @@ If sequence is empty, returns a fallback value
   </dl><hr>  
 </details>
 
+<!-- move() -->
+<details>
+  <summary><samp><b>move()</b></samp> - Moves range of items within the sequence to a new position</summary>
+
+<h3><code>move(from: number, count: number, to: number): Seq&lt;U&gt;</code></h3>
+  <dl>
+    <dt>- from</dt>
+    <dd>Index to start moving items from</dd>
+    <dt>- count</dt>
+    <dd>Number of items to move</dd>
+    <dt>- to</dt>
+    <dd>Index to place the moved segment at</dd>
+  </dl>
+  <hr>
+</details>
+
 <!-- ofType() -->
 <details>
   <summary><samp><b>ofType()</b></samp> - Keeps only items of specified type</summary>
