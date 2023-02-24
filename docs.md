@@ -2708,13 +2708,13 @@ years.sorted(true);
   </dl><hr>  
 </details>
 
-<!-- takeByKeys() -->
+<!-- takeBy() -->
 <details>
-  <summary><samp><b>takeByKeys()</b></samp> - Keep <b>all</b> occurrences of items that have their key exists in collection of provided keys</summary>
+  <summary><samp><b>takeBy()</b></samp> - Keep <b>all</b> occurrences of items that have their key exists in collection of provided keys</summary>
 
-<h3><code>takeByKeys&lt;K&gt;(keys: Iterable&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
-<h3><code>takeByKeys&lt;K&gt;(keys: ReadonlySet&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
-<h3><code>takeByKeys&lt;K&gt;(keys: ReadonlyMap&lt;K, unknown&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeBy&lt;K&gt;(keys: Iterable&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeBy&lt;K&gt;(keys: ReadonlySet&lt;K&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
+<h3><code>takeBy&lt;K&gt;(keys: ReadonlyMap&lt;K, unknown&gt;, keySelector: (item: T) =&gt; K): Seq&lt;T&gt;</code></h3>
   <dl>
     <dt>- keys</dt>
     <dd>The keys to remove from source sequence for items having the same key</dd>
