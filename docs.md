@@ -374,7 +374,8 @@ const minMaxDiff = dailyTemperatures.aggregateRight(
   <h3><code>at(index: number, fallback?: T): T &#124; undefined</code></h3>
   <dl>
     <dt>- index</dt>
-    <dd>Can be negative, relative to end of sequence</dd>
+    <dd>Zero-based index of the sequence to return an item at.<br>
+    If negative, then it's relative to end of sequence</dd>
     <dt>- fallback?</dt>
     <dd>Value to return if index not in range</dd>
   </dl><hr>  
@@ -1125,9 +1126,9 @@ flatMap<V1, V2, TRes = V2>(selector1: (item: T, relativeIndex: number, absoluteI
 
 ```typescript
 flatMap<V1, V2, V3, TRes = V3>(selector1: (item: T, relativeIndex: number, absoluteIndex: number) => Iterable<V1>,
-                                     selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
-                                     selector3: (subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable<V3>,
-                                     mapResult: (lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
+                               selector2: (subItem: V1, parent: T, relativeIndex: number, absoluteIndex: number) => Iterable<V2>,
+                               selector3: (subItem: V2, parent: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => Iterable<V3>,
+                               mapResult: (lastItem: V3, parent: V2, ancestor1: V1, ancestor0: T, relativeIndex: number, absoluteIndex: number) => TRes): Seq<TRes>
 ```
 
 <details>
@@ -2004,6 +2005,19 @@ If sequence is empty, returns a fallback value
 <hr>
 </details>
 
+<!-- padStart() -->
+<details>
+  <summary><samp><b>padStart()</b></samp> - Fill the start of sequence with a given value in case it's shorter than desired length</summary>
+  <h3><code>padStart(length: number, value: T): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- length</dt>
+    <dd>The minimum length of the resulting sequence, which will be padded if source sequence is shorter</dd>
+    <dt>- value</dt>
+    <dd>The value to pad with</dd>
+  </dl>
+<hr>
+</details>
+
 <!-- partition() -->
 <details>
   <summary><samp><b>partition()</b></samp> - Split items by condition into sequences of matched items and unmatched items</summary>
@@ -2589,6 +2603,29 @@ years.sorted(true);
 
   </details>
 <hr>  
+</details>
+
+<!-- splice() -->
+<details>
+  <summary><samp><b>splice()</b></samp> - <small><i>(Like Array.toSpliced)</i></small> Returns a new sequence with some elements removed and/or replaced at a given index</summary>
+
+<h3><code>splice(start: number): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- start</dt>
+    <dd>Index to start changing (deleting/adding) the sequence<br>
+    If negative, then it's relative to end of sequence</dd>
+   </dl>
+ <h3><code>splice(start: number, deleteCount: number): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- deleteCount</dt>
+    <dd>Number of items to remove from <code>start</code><br>
+    Use <code>Infinity</code> to delete till end of sequence</dd>
+  </dl>
+ <h3><code>splice(start: number, deleteCount: number| undefined, ...items: T[]): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- items</dt>
+    <dd>Items to add at index of <code>start</code></dd>
+  </dl><hr>
 </details>
 
 <!-- split() -->
@@ -3263,6 +3300,20 @@ const dailyAvgTemperatureOfLast7Days = dailyTemperatures.window(7) // 7 days win
 ```
 
   </details>
+  <hr>
+</details>
+
+<!-- with() -->
+<details>
+  <summary><samp><b>with()</b></samp> - <small><i>(Like Array.with)</i></small> Replaced a value at a given index</summary>
+
+<h3><code>with(index: number, value: &lt;T&gt;): Seq&lt;T&gt;</code></h3>
+  <dl>
+    <dt>- index</dt>
+    <dd>Zero-based index at which to replace the value at</dd>
+    <dt>- value</dt>
+    <dd>Any value to be assigned to the given index</dd>
+  </dl>
   <hr>
 </details>
 
